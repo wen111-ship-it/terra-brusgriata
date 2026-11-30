@@ -383,6 +383,60 @@ def test_bilan_refuse_un_historique_vide():
         bilan([])
 
 
+def test_cendre_ne_redevient_jamais_feu_ni_arbre():
+    etat = creer_etat(np.array([[CENDRE, ARBRE, FEU]]))
+
+    historique = simuler(etat, np.random.default_rng(1), p_base=0)
+
+    assert np.array_equal(historique[-1], [[CENDRE, ARBRE, CENDRE]])
+
+
+def test_p_base_un_brule_tous_les_arbres_connectes_et_seulement_eux():
+    etat = creer_etat(np.array([[FEU, ARBRE, ARBRE, VIDE, ARBRE]]))
+
+    historique = simuler(etat, np.random.default_rng(2), p_base=1)
+
+    assert np.array_equal(
+        historique[-1],
+        [[CENDRE, CENDRE, CENDRE, VIDE, ARBRE]],
+    )
+
+
+def test_p_base_zero_n_enflamme_aucun_arbre():
+    etat = creer_etat(np.array([[FEU, ARBRE, ARBRE]]))
+
+    historique = simuler(etat, np.random.default_rng(3), p_base=0)
+
+    assert np.array_equal(historique[-1], [[CENDRE, ARBRE, ARBRE]])
+
+
+def test_historique_est_identique_pour_la_meme_graine():
+    grille = np.array([[FEU, ARBRE, ARBRE], [ARBRE, ARBRE, VIDE]])
+    premier = simuler(
+        creer_etat(grille.copy()), np.random.default_rng(123), p_base=0.6
+    )
+    second = simuler(
+        creer_etat(grille.copy()), np.random.default_rng(123), p_base=0.6
+    )
+
+    assert len(premier) == len(second)
+    assert all(
+        np.array_equal(grille_a, grille_b)
+        for grille_a, grille_b in zip(premier, second)
+    )
+
+
+def test_nombre_total_de_cases_reste_constant_a_chaque_tour():
+    etat = creer_etat(np.array([[FEU, ARBRE, ARBRE], [ARBRE, VIDE, ARBRE]]))
+    historique = simuler(etat, np.random.default_rng(4), p_base=0.7)
+    nombre_cases = historique[0].size
+
+    assert all(grille.size == nombre_cases for grille in historique)
+    assert all(
+        sum(compter(grille).values()) == nombre_cases for grille in historique
+    )
+
+
 def test_experience_est_reproductible_et_renvoie_moyenne_et_ecart_type():
     resultat = experience(
         densite=0.6,
