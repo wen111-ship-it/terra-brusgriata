@@ -1,6 +1,15 @@
 import numpy as np
 
-from foret import allumer_bord_gauche, compter, creer_etat, creer_foret, simuler
+from foret import (
+    CENDRE,
+    FEU,
+    allumer_bord_gauche,
+    compter,
+    creer_etat,
+    creer_foret,
+    humidite_riviere,
+    simuler,
+)
 
 
 def comparer_graines(
@@ -44,4 +53,60 @@ def comparer_graines(
             int(enfant.generate_state(1)[0]) for enfant in graines
         ],
         "reproductible": reproductible,
+    }
+
+
+def experience_riviere(
+    largeurs_zone,
+    n_repetitions=30,
+    hauteur=100,
+    largeur=100,
+    densite=0.8,
+    graine=0,
+    p_base=0.6,
+):
+    """Mesure le taux d'arrêt avant la rive opposée pour plusieurs largeurs.
+
+    Un feu est considéré arrêté s'il n'atteint aucune case à droite de la
+    rivière; les graines des forêts et des propagations sont séparées.
+    """
+    if n_repetitions < 1:
+        raise ValueError("n_repetitions doit être supérieur ou égal à 1.")
+    if any(zone <= 0 for zone in largeurs_zone):
+        raise ValueError("Toutes les largeurs de zone doivent être positives.")
+
+    colonne_riviere = largeur // 2
+    repetitions = np.random.SeedSequence(graine).spawn(n_repetitions)
+    graines_repetitions = [repetition.spawn(2) for repetition in repetitions]
+    taux_arret = {}
+
+    for zone in largeurs_zone:
+        arretes = 0
+        for graine_foret, graine_feu in graines_repetitions:
+            grille = creer_foret(
+                hauteur,
+                largeur,
+                densite,
+                np.random.default_rng(graine_foret),
+            )
+            etat = creer_etat(grille)
+            etat["humidite"] = humidite_riviere(
+                grille.shape, colonne_riviere, zone
+            )
+            allumer_bord_gauche(etat["grille"])
+            historique = simuler(
+                etat, np.random.default_rng(graine_feu), p_base=p_base
+            )
+            partie_droite = historique[-1][:, colonne_riviere + 1 :]
+            a_traverse = np.any(
+                (partie_droite == FEU) | (partie_droite == CENDRE)
+            )
+            arretes += not a_traverse
+        taux_arret[zone] = arretes / n_repetitions
+
+    return {
+        "taux_arret": taux_arret,
+        "largeurs_arret_majoritaire": [
+            zone for zone, taux in taux_arret.items() if taux > 0.5
+        ],
     }

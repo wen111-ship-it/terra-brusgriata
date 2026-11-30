@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from affichage import animer, afficher
-from experiences import comparer_graines
+from experiences import comparer_graines, experience_riviere
 from foret import (
     ARBRE,
     CENDRE,
@@ -241,3 +241,20 @@ def test_comparer_graines_reutilise_la_foret_et_est_reproductible():
 def test_comparer_graines_refuse_zero_simulation():
     with pytest.raises(ValueError, match="n_simulations"):
         comparer_graines(n_simulations=0)
+
+
+def test_experience_riviere_renvoie_les_taux_d_arret():
+    resultat = experience_riviere(
+        [1, 2],
+        n_repetitions=2,
+        hauteur=8,
+        largeur=8,
+        densite=0.8,
+        graine=9,
+    )
+
+    assert set(resultat["taux_arret"]) == {1, 2}
+    assert all(0 <= taux <= 1 for taux in resultat["taux_arret"].values())
+    assert resultat["largeurs_arret_majoritaire"] == [
+        zone for zone, taux in resultat["taux_arret"].items() if taux > 0.5
+    ]
