@@ -80,6 +80,16 @@ def simuler_deterministe(grille):
     return resultat, tours
 
 
+def probabilite_inflammation(p_base, nombre_voisines_en_feu):
+    """Probabilité qu'au moins une voisine en feu enflamme l'arbre.
+
+    Les essais indépendants échouent tous avec une probabilité
+    (1 - p_base) ** nombre_voisines_en_feu. Tirer un nombre par voisine
+    réalise directement ces essais indépendants.
+    """
+    return 1 - (1 - p_base) ** nombre_voisines_en_feu
+
+
 if __name__ == "__main__":
     rng = np.random.default_rng()
     print(creer_foret(10, 10, 0.3, rng))

@@ -3,6 +3,7 @@ matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt
 import numpy as np
+import pytest
 
 from affichage import afficher
 from foret import (
@@ -13,6 +14,7 @@ from foret import (
     compter,
     creer_foret,
     etape_deterministe,
+    probabilite_inflammation,
     simuler_deterministe,
     voisins,
 )
@@ -105,3 +107,8 @@ def test_simuler_deterministe_brule_seulement_les_arbres_connectes():
     assert np.array_equal(finale, [[CENDRE, CENDRE, CENDRE, VIDE, ARBRE]])
     assert tours == 3
     assert np.array_equal(grille, [[FEU, ARBRE, ARBRE, VIDE, ARBRE]])
+
+
+def test_probabilite_inflammation_combine_les_essais_independants():
+    assert probabilite_inflammation(0.6, 0) == 0
+    assert probabilite_inflammation(0.6, 2) == pytest.approx(0.84)
