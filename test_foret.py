@@ -24,6 +24,7 @@ from foret import (
     humidite_uniforme,
     simuler,
     simuler_deterministe,
+    vent_depuis_angle,
     voisins,
 )
 from main import afficher_comparaison_densites
@@ -164,6 +165,25 @@ def test_facteur_vent_selon_l_alignement():
     assert facteur_vent((1, 0), vent, 0.5) == pytest.approx(1.0)
     assert facteur_vent((0, -1), vent, 0.5) == pytest.approx(0.5)
     assert facteur_vent((0, -1), vent, 1) == pytest.approx(0.0)
+
+
+def test_vent_depuis_angle_respecte_l_axe_vertical_inverse():
+    assert vent_depuis_angle(0) == pytest.approx((0, 1))
+    assert vent_depuis_angle(90) == pytest.approx((-1, 0))
+    assert vent_depuis_angle(180) == pytest.approx((0, -1))
+    assert vent_depuis_angle(270) == pytest.approx((1, 0))
+
+
+def test_vent_maximal_empeche_le_feu_de_progresser_contre_le_vent():
+    grille = np.array([[VIDE, VIDE, VIDE], [ARBRE, FEU, VIDE], [VIDE, VIDE, VIDE]])
+    etat = creer_etat(grille)
+    etat["vent"] = (0, 1)
+    etat["force_vent"] = 1
+
+    etape(etat, np.random.default_rng(0), p_base=1)
+
+    assert etat["grille"][1, 0] == ARBRE
+    assert etat["grille"][1, 1] == CENDRE
 
 
 def test_creer_etat_utilise_les_valeurs_neutres():

@@ -97,6 +97,16 @@ def facteur_vent(direction, vent, force_vent):
     )
 
 
+def vent_depuis_angle(angle_degres):
+    """Convertit un angle mathématique en vecteur unitaire (dy, dx) de grille."""
+    angle = np.deg2rad(angle_degres)
+    dy = -np.sin(angle)
+    dx = np.cos(angle)
+    dy = 0.0 if np.isclose(dy, 0) else dy
+    dx = 0.0 if np.isclose(dx, 0) else dx
+    return float(dy), float(dx)
+
+
 def creer_etat(grille):
     """Construit l'état de simulation avec des valeurs neutres."""
     return {
@@ -136,9 +146,11 @@ def humidite_riviere(forme, colonne, largeur_zone):
 
 
 def etape(etat, rng, p_base=0.6):
-    """Fait avancer l'état d'un tour en tenant compte de l'humidité."""
+    """Fait avancer l'état d'un tour en tenant compte de l'humidité et du vent."""
     grille = etat["grille"]
     humidite = etat["humidite"]
+    vent = etat["vent"]
+    force_vent = etat["force_vent"]
     nouvelle = grille.copy()
     hauteur, largeur = grille.shape
 
@@ -146,7 +158,16 @@ def etape(etat, rng, p_base=0.6):
         nouvelle[ligne, colonne] = CENDRE
         for voisine in voisins(int(ligne), int(colonne), hauteur, largeur):
             if grille[voisine] == ARBRE and nouvelle[voisine] != FEU:
-                probabilite = p_base * (1 - humidite[voisine])
+                direction = (
+                    int(voisine[0]) - int(ligne),
+                    int(voisine[1]) - int(colonne),
+                )
+                probabilite = (
+                    p_base
+                    * (1 - humidite[voisine])
+                    * facteur_vent(direction, vent, force_vent)
+                )
+                probabilite = np.clip(probabilite, 0, 1)
                 if rng.random() < probabilite:
                     nouvelle[voisine] = FEU
 
