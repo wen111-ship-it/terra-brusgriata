@@ -13,7 +13,9 @@ from foret import (
     VIDE,
     compter,
     creer_foret,
+    creer_etat,
     etape_deterministe,
+    etape,
     probabilite_inflammation,
     simuler_deterministe,
     voisins,
@@ -112,3 +114,30 @@ def test_simuler_deterministe_brule_seulement_les_arbres_connectes():
 def test_probabilite_inflammation_combine_les_essais_independants():
     assert probabilite_inflammation(0.6, 0) == 0
     assert probabilite_inflammation(0.6, 2) == pytest.approx(0.84)
+
+
+def test_creer_etat_utilise_les_valeurs_neutres():
+    grille = np.array([[FEU, ARBRE]])
+
+    etat = creer_etat(grille)
+
+    assert etat["grille"] is grille
+    assert np.array_equal(etat["humidite"], np.zeros((1, 2)))
+    assert etat["vent"] == (0.0, 0.0)
+    assert etat["force_vent"] == 0.0
+    assert etat["tour"] == 0
+
+
+def test_etape_probabiliste_met_a_jour_le_feu_sans_modifier_ancienne_grille():
+    grille = np.array([[VIDE, ARBRE, VIDE], [ARBRE, FEU, ARBRE], [VIDE, ARBRE, VIDE]])
+    ancienne = grille.copy()
+    etat = creer_etat(grille)
+
+    etape(etat, np.random.default_rng(0), p_base=1)
+
+    assert np.array_equal(
+        etat["grille"],
+        [[VIDE, FEU, VIDE], [FEU, CENDRE, FEU], [VIDE, FEU, VIDE]],
+    )
+    assert np.array_equal(grille, ancienne)
+    assert etat["tour"] == 1

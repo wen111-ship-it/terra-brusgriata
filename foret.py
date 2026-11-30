@@ -90,6 +90,34 @@ def probabilite_inflammation(p_base, nombre_voisines_en_feu):
     return 1 - (1 - p_base) ** nombre_voisines_en_feu
 
 
+def creer_etat(grille):
+    """Construit l'état de simulation avec des valeurs neutres."""
+    return {
+        "grille": grille,
+        "humidite": np.zeros(grille.shape, dtype=float),
+        "vent": (0.0, 0.0),
+        "force_vent": 0.0,
+        "tour": 0,
+    }
+
+
+def etape(etat, rng, p_base=0.6):
+    """Fait avancer l'état d'un tour avec une propagation probabiliste."""
+    grille = etat["grille"]
+    nouvelle = grille.copy()
+    hauteur, largeur = grille.shape
+
+    for ligne, colonne in np.argwhere(grille == FEU):
+        nouvelle[ligne, colonne] = CENDRE
+        for voisine in voisins(int(ligne), int(colonne), hauteur, largeur):
+            if grille[voisine] == ARBRE and nouvelle[voisine] != FEU:
+                if rng.random() < p_base:
+                    nouvelle[voisine] = FEU
+
+    etat["grille"] = nouvelle
+    etat["tour"] += 1
+
+
 if __name__ == "__main__":
     rng = np.random.default_rng()
     print(creer_foret(10, 10, 0.3, rng))
