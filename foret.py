@@ -70,6 +70,16 @@ def etape_deterministe(grille):
     return nouvelle
 
 
+def simuler_deterministe(grille):
+    """Renvoie la grille finale et le nombre de tours avant extinction."""
+    resultat = grille.copy()
+    tours = 0
+    while np.any(resultat == FEU):
+        resultat = etape_deterministe(resultat)
+        tours += 1
+    return resultat, tours
+
+
 if __name__ == "__main__":
     rng = np.random.default_rng()
     print(creer_foret(10, 10, 0.3, rng))

@@ -13,6 +13,7 @@ from foret import (
     compter,
     creer_foret,
     etape_deterministe,
+    simuler_deterministe,
     voisins,
 )
 from main import afficher_comparaison_densites
@@ -94,3 +95,13 @@ def test_etape_deterministe_met_a_jour_simultanement_et_ne_modifie_pas_source():
     assert np.array_equal(nouvelle, [[CENDRE, FEU, ARBRE, VIDE]])
     assert np.array_equal(grille, [[FEU, ARBRE, ARBRE, VIDE]])
     assert nouvelle is not grille
+
+
+def test_simuler_deterministe_brule_seulement_les_arbres_connectes():
+    grille = np.array([[FEU, ARBRE, ARBRE, VIDE, ARBRE]])
+
+    finale, tours = simuler_deterministe(grille)
+
+    assert np.array_equal(finale, [[CENDRE, CENDRE, CENDRE, VIDE, ARBRE]])
+    assert tours == 3
+    assert np.array_equal(grille, [[FEU, ARBRE, ARBRE, VIDE, ARBRE]])
