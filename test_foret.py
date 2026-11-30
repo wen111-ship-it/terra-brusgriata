@@ -37,7 +37,11 @@ from foret import (
     vent_depuis_angle,
     voisins,
 )
-from main import afficher_comparaison_densites, comparer_formes_feu_vent
+from main import (
+    afficher_comparaison_densites,
+    comparer_formes_feu_vent,
+    comparer_probabilites_propagation,
+)
 
 
 def test_compter_renvoie_le_nombre_de_cases_par_etat():
@@ -153,6 +157,29 @@ def test_comparer_formes_feu_vent_affiche_les_trois_forces(monkeypatch):
         "Force du vent : 1.0",
     ]
     assert all(grille[4, 4] == CENDRE for grille in finales)
+    plt.close(figure)
+
+
+def test_comparer_probabilites_utilise_la_meme_foret(monkeypatch):
+    monkeypatch.setattr(plt, "show", lambda: None)
+
+    historiques, figure, axes = comparer_probabilites_propagation(
+        graine=5, taille=8, densite=0.7
+    )
+
+    assert set(historiques) == {0.3, 0.6, 1.0}
+    assert len(axes) == 3
+    assert all(
+        historique[0].shape == (8, 8)
+        for historique in historiques.values()
+    )
+    assert all(
+        np.array_equal(
+            historiques[0.3][0],
+            historiques[p_base][0],
+        )
+        for p_base in (0.6, 1.0)
+    )
     plt.close(figure)
 
 

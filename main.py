@@ -4,7 +4,13 @@ import numpy as np
 import pytest as pt
 
 from affichage import COULEURS_ETATS
-from foret import FEU, creer_etat, creer_foret, simuler
+from foret import (
+    FEU,
+    allumer_bord_gauche,
+    creer_etat,
+    creer_foret,
+    simuler,
+)
 
 
 def afficher_comparaison_densites(graine=0):
@@ -51,6 +57,32 @@ def comparer_formes_feu_vent(graine=0, taille=150, densite=0.8, p_base=0.6):
     figure.tight_layout()
     plt.show()
     return finales, figure, axes
+
+
+def comparer_probabilites_propagation(graine=0, taille=150, densite=0.7):
+    """Compare les feux finaux pour p_base égal à 0,3, 0,6 et 1."""
+    grille_initiale = creer_foret(
+        taille, taille, densite, np.random.default_rng(graine)
+    )
+    probabilites = (0.3, 0.6, 1.0)
+    figure, axes = plt.subplots(1, len(probabilites), figsize=(12, 4))
+    historiques = {}
+
+    for axe, p_base in zip(axes, probabilites):
+        grille = grille_initiale.copy()
+        allumer_bord_gauche(grille)
+        etat = creer_etat(grille)
+        historique = simuler(
+            etat, np.random.default_rng(graine + 1), p_base=p_base
+        )
+        historiques[p_base] = historique
+        axe.imshow(historique[-1], cmap=COULEURS_ETATS, vmin=0, vmax=3)
+        axe.set_title("p_base = {}".format(p_base))
+        axe.axis("off")
+
+    figure.tight_layout()
+    plt.show()
+    return historiques, figure, axes
 
 
 if __name__ == "__main__":
