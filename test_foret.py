@@ -17,6 +17,7 @@ from foret import (
     etape_deterministe,
     etape,
     probabilite_inflammation,
+    simuler,
     simuler_deterministe,
     voisins,
 )
@@ -141,3 +142,15 @@ def test_etape_probabiliste_met_a_jour_le_feu_sans_modifier_ancienne_grille():
     )
     assert np.array_equal(grille, ancienne)
     assert etat["tour"] == 1
+
+
+def test_simuler_conserve_une_copie_de_chaque_tour_et_respecte_la_limite():
+    grille = np.array([[FEU, ARBRE, ARBRE]])
+    etat = creer_etat(grille)
+
+    historique = simuler(etat, np.random.default_rng(0), p_base=1, max_tours=1)
+
+    assert len(historique) == 2
+    assert np.array_equal(historique[0], [[FEU, ARBRE, ARBRE]])
+    assert np.array_equal(historique[1], [[CENDRE, FEU, ARBRE]])
+    assert not np.shares_memory(historique[0], historique[1])

@@ -118,6 +118,15 @@ def etape(etat, rng, p_base=0.6):
     etat["tour"] += 1
 
 
+def simuler(etat, rng, p_base=0.6, max_tours=1000):
+    """Renvoie une copie de la grille initiale puis une copie à chaque tour."""
+    historique = [etat["grille"].copy()]
+    while np.any(etat["grille"] == FEU) and etat["tour"] < max_tours:
+        etape(etat, rng, p_base)
+        historique.append(etat["grille"].copy())
+    return historique
+
+
 if __name__ == "__main__":
     rng = np.random.default_rng()
     print(creer_foret(10, 10, 0.3, rng))
