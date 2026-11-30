@@ -10,6 +10,15 @@ donne une estimation expérimentale de 0,61. Cette estimation finie et aléatoir
 est proche du seuil théorique de percolation par sites sur le réseau carré à
 voisinage de von Neumann, `p_c = 0,59274602(4)`.
 
+## Question 7.5 — Effet de la taille
+
+Sur 30 répétitions par point et les densités proches de la transition, les
+proportions moyennes brûlées pour les tailles 50, 100 et 200 sont respectivement
+`[0,436; 0,604; 0,792]`, `[0,293; 0,538; 0,797]` et
+`[0,189; 0,582; 0,838]` aux densités 0,58, 0,60 et 0,62. La transition devient
+plus marquée quand la grille grandit; les petites grilles lissent davantage
+l'effet de taille finie.
+
 Source : Robert M. Ziff, [Results for a critical threshold, the
 correction-to-scaling exponent and susceptibility amplitude ratio for 2d
 percolation](https://arxiv.org/abs/1103.3243), 2011.
