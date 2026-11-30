@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pytest
 
-from affichage import afficher
+from affichage import animer, afficher
 from foret import (
     ARBRE,
     CENDRE,
@@ -70,6 +70,21 @@ def test_afficher_garde_la_meme_echelle_sans_arbre(monkeypatch):
         "Cendre",
     ]
     plt.close()
+
+
+def test_animer_cree_une_animation_pour_chaque_grille(monkeypatch):
+    monkeypatch.setattr(plt, "show", lambda: None)
+    historique = [np.zeros((2, 2)), np.ones((2, 2))]
+
+    animation = animer(historique)
+
+    assert list(animation.new_frame_seq()) == [0, 1]
+    plt.close("all")
+
+
+def test_animer_refuse_un_historique_vide():
+    with pytest.raises(ValueError, match="au moins une grille"):
+        animer([])
 
 
 def test_afficher_comparaison_densites_utilise_trois_grilles_identiques_en_graine(

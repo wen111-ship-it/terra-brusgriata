@@ -1,3 +1,4 @@
+from matplotlib.animation import FuncAnimation
 import matplotlib.pyplot as plt
 from matplotlib.colors import ListedColormap
 from matplotlib.patches import Patch
@@ -18,3 +19,34 @@ def afficher(grille, titre=""):
         ]
     )
     plt.show()
+
+
+def animer(historique):
+    """Affiche l'historique sous forme d'animation et renvoie l'animation."""
+    if not historique:
+        raise ValueError("L'historique doit contenir au moins une grille.")
+
+    figure, axe = plt.subplots()
+    image = axe.imshow(
+        historique[0],
+        cmap=COULEURS_ETATS,
+        vmin=0,
+        vmax=3,
+        animated=True,
+    )
+    axe.axis("off")
+
+    def mettre_a_jour(indice):
+        image.set_data(historique[indice])
+        axe.set_title("Tour {}".format(indice))
+        return (image,)
+
+    animation = FuncAnimation(
+        figure,
+        mettre_a_jour,
+        frames=len(historique),
+        interval=100,
+        blit=True,
+    )
+    plt.show()
+    return animation
