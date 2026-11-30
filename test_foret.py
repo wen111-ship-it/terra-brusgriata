@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 
 from affichage import animer, afficher
+from experiences import comparer_graines
 from foret import (
     ARBRE,
     CENDRE,
@@ -169,3 +170,26 @@ def test_simuler_conserve_une_copie_de_chaque_tour_et_respecte_la_limite():
     assert np.array_equal(historique[0], [[FEU, ARBRE, ARBRE]])
     assert np.array_equal(historique[1], [[CENDRE, FEU, ARBRE]])
     assert not np.shares_memory(historique[0], historique[1])
+
+
+def test_comparer_graines_reutilise_la_foret_et_est_reproductible():
+    resultat = comparer_graines(
+        hauteur=6,
+        largeur=5,
+        densite=0.8,
+        graine_foret=17,
+        graine_propagation=29,
+        n_simulations=3,
+        p_base=0.7,
+    )
+
+    assert resultat["foret"].shape == (6, 5)
+    assert len(resultat["historiques"]) == 3
+    assert len(set(resultat["graines_propagation"])) == 3
+    assert resultat["reproductible"]
+    assert len(resultat["comptages_finaux"]) == 3
+
+
+def test_comparer_graines_refuse_zero_simulation():
+    with pytest.raises(ValueError, match="n_simulations"):
+        comparer_graines(n_simulations=0)
