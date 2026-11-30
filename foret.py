@@ -184,6 +184,18 @@ def simuler(etat, rng, p_base=0.6, max_tours=1000):
     return historique
 
 
+def simuler_vent_variable(
+    etat, rng, vent_au_tour, p_base=0.6, max_tours=1000
+):
+    """Simule en choisissant le vent à partir du numéro du tour courant."""
+    historique = [etat["grille"].copy()]
+    while np.any(etat["grille"] == FEU) and etat["tour"] < max_tours:
+        etat["vent"] = vent_au_tour(etat["tour"])
+        etape(etat, rng, p_base)
+        historique.append(etat["grille"].copy())
+    return historique
+
+
 if __name__ == "__main__":
     rng = np.random.default_rng()
     print(creer_foret(10, 10, 0.3, rng))

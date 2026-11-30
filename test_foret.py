@@ -24,6 +24,7 @@ from foret import (
     humidite_uniforme,
     simuler,
     simuler_deterministe,
+    simuler_vent_variable,
     vent_depuis_angle,
     voisins,
 )
@@ -286,6 +287,24 @@ def test_simuler_conserve_une_copie_de_chaque_tour_et_respecte_la_limite():
     assert np.array_equal(historique[0], [[FEU, ARBRE, ARBRE]])
     assert np.array_equal(historique[1], [[CENDRE, FEU, ARBRE]])
     assert not np.shares_memory(historique[0], historique[1])
+
+
+def test_simuler_vent_variable_met_a_jour_le_vent_a_chaque_tour():
+    etat = creer_etat(np.array([[FEU, ARBRE, ARBRE]]))
+    etat["force_vent"] = 1
+    tours_appeles = []
+
+    def vent_au_tour(tour):
+        tours_appeles.append(tour)
+        return (0, 1) if tour == 0 else (0, -1)
+
+    historique = simuler_vent_variable(
+        etat, np.random.default_rng(0), vent_au_tour, p_base=1
+    )
+
+    assert tours_appeles == [0, 1]
+    assert etat["vent"] == (0, -1)
+    assert np.array_equal(historique[-1], [[CENDRE, CENDRE, ARBRE]])
 
 
 def test_comparer_graines_reutilise_la_foret_et_est_reproductible():
