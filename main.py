@@ -1,7 +1,6 @@
 #debut
 import matplotlib.pyplot as plt
 import numpy as np
-import pytest as pt
 
 from affichage import COULEURS_ETATS
 from foret import (

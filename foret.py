@@ -1,6 +1,4 @@
-import matplotlib.pyplot as plt
 import numpy as np
-import pytest as pt
 
 VIDE = 0
 ARBRE = 1
@@ -201,8 +199,3 @@ def simuler_vent_variable(
         etape(etat, rng, p_base)
         historique.append(etat["grille"].copy())
     return historique
-
-
-if __name__ == "__main__":
-    rng = np.random.default_rng()
-    print(creer_foret(10, 10, 0.3, rng))
