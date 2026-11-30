@@ -8,6 +8,7 @@ import pytest
 from affichage import animer, afficher, afficher_humidite
 from experiences import (
     bilan,
+    comparer_tailles_grille,
     comparer_graines,
     experience,
     experience_riviere,
@@ -506,3 +507,20 @@ def test_transition_densite_trace_les_donnees_avec_erreurs(monkeypatch):
 def test_transition_densite_impose_trente_repetitions():
     with pytest.raises(ValueError, match="au moins 30"):
         tracer_transition_densite(densites=[0.5], n_repetitions=29)
+
+
+def test_comparer_tailles_grille_trace_une_courbe_par_taille(monkeypatch):
+    monkeypatch.setattr(plt, "show", lambda: None)
+
+    densites, resultats, figure, axe = comparer_tailles_grille(
+        tailles=(3, 4),
+        densites=[0, 1],
+        n_repetitions=30,
+        graine=7,
+    )
+
+    assert np.array_equal(densites, [0, 1])
+    assert set(resultats) == {3, 4}
+    assert all(len(valeurs["moyennes"]) == 2 for valeurs in resultats.values())
+    assert len(axe.containers) == 2
+    plt.close(figure)

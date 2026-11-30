@@ -106,6 +106,62 @@ def tracer_transition_densite(
     return densites, np.asarray(moyennes), np.asarray(ecarts_types), figure, axe
 
 
+def comparer_tailles_grille(
+    tailles=(50, 100, 200),
+    densites=None,
+    n_repetitions=30,
+    graine=0,
+):
+    """Compare les transitions de percolation selon la taille de grille."""
+    if n_repetitions < 30:
+        raise ValueError("Il faut au moins 30 répétitions par densité.")
+    if any(taille < 1 for taille in tailles):
+        raise ValueError("Chaque taille de grille doit être positive.")
+    if densites is None:
+        densites = np.linspace(0, 1, 51)
+    densites = np.asarray(densites, dtype=float)
+    if np.any((densites < 0) | (densites > 1)):
+        raise ValueError("Chaque densité doit être comprise entre 0 et 1.")
+
+    resultats = {}
+    figure, axe = plt.subplots()
+    for taille in tailles:
+        moyennes = []
+        ecarts_types = []
+        for densite in densites:
+            moyenne, ecart_type = experience(
+                float(densite),
+                n_repetitions,
+                graine,
+                hauteur=taille,
+                largeur=taille,
+            )
+            moyennes.append(moyenne)
+            ecarts_types.append(ecart_type)
+        moyennes = np.asarray(moyennes)
+        ecarts_types = np.asarray(ecarts_types)
+        resultats[taille] = {
+            "moyennes": moyennes,
+            "ecarts_types": ecarts_types,
+        }
+        axe.errorbar(
+            densites,
+            moyennes,
+            yerr=ecarts_types,
+            marker="o",
+            label="{} × {}".format(taille, taille),
+        )
+
+    axe.set_xlabel("Densité initiale")
+    axe.set_ylabel("Proportion moyenne brûlée")
+    axe.set_title("Effet de la taille de la grille")
+    axe.legend()
+    axe.grid(True)
+    figure.tight_layout()
+    plt.show()
+    return densites, resultats, figure, axe
+
+
 def comparer_graines(
     hauteur=100,
     largeur=100,
