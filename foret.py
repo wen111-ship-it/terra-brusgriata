@@ -90,6 +90,13 @@ def probabilite_inflammation(p_base, nombre_voisines_en_feu):
     return 1 - (1 - p_base) ** nombre_voisines_en_feu
 
 
+def facteur_vent(direction, vent, force_vent):
+    """Renvoie 1 + force_vent fois l'alignement entre direction et vent."""
+    return 1 + force_vent * (
+        direction[0] * vent[0] + direction[1] * vent[1]
+    )
+
+
 def creer_etat(grille):
     """Construit l'état de simulation avec des valeurs neutres."""
     return {

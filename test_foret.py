@@ -17,6 +17,7 @@ from foret import (
     creer_etat,
     etape_deterministe,
     etape,
+    facteur_vent,
     probabilite_inflammation,
     humidite_aleatoire,
     humidite_riviere,
@@ -154,6 +155,15 @@ def test_simuler_deterministe_brule_seulement_les_arbres_connectes():
 def test_probabilite_inflammation_combine_les_essais_independants():
     assert probabilite_inflammation(0.6, 0) == 0
     assert probabilite_inflammation(0.6, 2) == pytest.approx(0.84)
+
+
+def test_facteur_vent_selon_l_alignement():
+    vent = (0, 1)
+
+    assert facteur_vent((0, 1), vent, 0.5) == pytest.approx(1.5)
+    assert facteur_vent((1, 0), vent, 0.5) == pytest.approx(1.0)
+    assert facteur_vent((0, -1), vent, 0.5) == pytest.approx(0.5)
+    assert facteur_vent((0, -1), vent, 1) == pytest.approx(0.0)
 
 
 def test_creer_etat_utilise_les_valeurs_neutres():
