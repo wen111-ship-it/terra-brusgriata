@@ -160,6 +160,30 @@ def test_etape_probabiliste_met_a_jour_le_feu_sans_modifier_ancienne_grille():
     assert etat["tour"] == 1
 
 
+def test_humidite_nulle_garde_la_propagation_du_modele_precedent():
+    grille = np.array([[VIDE, ARBRE, VIDE], [ARBRE, FEU, ARBRE], [VIDE, ARBRE, VIDE]])
+    etat = creer_etat(grille)
+
+    etape(etat, np.random.default_rng(0), p_base=1)
+
+    assert np.array_equal(
+        etat["grille"],
+        [[VIDE, FEU, VIDE], [FEU, CENDRE, FEU], [VIDE, FEU, VIDE]],
+    )
+
+
+def test_humidite_maximale_empeche_l_inflammation():
+    grille = np.array([[ARBRE, ARBRE, ARBRE], [ARBRE, FEU, ARBRE], [ARBRE, ARBRE, ARBRE]])
+    etat = creer_etat(grille)
+    etat["humidite"][:] = 1
+
+    etape(etat, np.random.default_rng(0), p_base=1)
+
+    assert np.count_nonzero(etat["grille"] == FEU) == 0
+    assert np.count_nonzero(etat["grille"] == ARBRE) == 8
+    assert etat["grille"][1, 1] == CENDRE
+
+
 def test_simuler_conserve_une_copie_de_chaque_tour_et_respecte_la_limite():
     grille = np.array([[FEU, ARBRE, ARBRE]])
     etat = creer_etat(grille)

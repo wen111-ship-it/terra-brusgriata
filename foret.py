@@ -102,8 +102,9 @@ def creer_etat(grille):
 
 
 def etape(etat, rng, p_base=0.6):
-    """Fait avancer l'état d'un tour avec une propagation probabiliste."""
+    """Fait avancer l'état d'un tour en tenant compte de l'humidité."""
     grille = etat["grille"]
+    humidite = etat["humidite"]
     nouvelle = grille.copy()
     hauteur, largeur = grille.shape
 
@@ -111,7 +112,8 @@ def etape(etat, rng, p_base=0.6):
         nouvelle[ligne, colonne] = CENDRE
         for voisine in voisins(int(ligne), int(colonne), hauteur, largeur):
             if grille[voisine] == ARBRE and nouvelle[voisine] != FEU:
-                if rng.random() < p_base:
+                probabilite = p_base * (1 - humidite[voisine])
+                if rng.random() < probabilite:
                     nouvelle[voisine] = FEU
 
     etat["grille"] = nouvelle
