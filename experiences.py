@@ -33,6 +33,39 @@ def bilan(historique):
     }
 
 
+def experience(
+    densite,
+    n_repetitions,
+    graine,
+    hauteur=100,
+    largeur=100,
+):
+    """Renvoie la moyenne et l'écart-type des proportions brûlées."""
+    if n_repetitions < 1:
+        raise ValueError("n_repetitions doit être supérieur ou égal à 1.")
+
+    graines = np.random.SeedSequence(graine).spawn(n_repetitions)
+    proportions = []
+    for repetition in graines:
+        graine_foret, graine_feu = repetition.spawn(2)
+        grille = creer_foret(
+            hauteur,
+            largeur,
+            densite,
+            np.random.default_rng(graine_foret),
+        )
+        allumer_bord_gauche(grille)
+        etat = creer_etat(grille)
+        historique = simuler(
+            etat,
+            np.random.default_rng(graine_feu),
+            p_base=1,
+        )
+        proportions.append(bilan(historique)["proportion_brulee"])
+
+    return float(np.mean(proportions)), float(np.std(proportions))
+
+
 def comparer_graines(
     hauteur=100,
     largeur=100,

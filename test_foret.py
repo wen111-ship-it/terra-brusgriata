@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from affichage import animer, afficher, afficher_humidite
-from experiences import bilan, comparer_graines, experience_riviere
+from experiences import bilan, comparer_graines, experience, experience_riviere
 from foret import (
     ARBRE,
     CENDRE,
@@ -375,3 +375,29 @@ def test_bilan_retourne_zero_si_la_foret_initiale_est_vide():
 def test_bilan_refuse_un_historique_vide():
     with pytest.raises(ValueError, match="au moins une grille"):
         bilan([])
+
+
+def test_experience_est_reproductible_et_renvoie_moyenne_et_ecart_type():
+    resultat = experience(
+        densite=0.6,
+        n_repetitions=3,
+        graine=23,
+        hauteur=8,
+        largeur=8,
+    )
+    resultat_repetee = experience(
+        densite=0.6,
+        n_repetitions=3,
+        graine=23,
+        hauteur=8,
+        largeur=8,
+    )
+
+    assert resultat == resultat_repetee
+    assert 0 <= resultat[0] <= 1
+    assert resultat[1] >= 0
+
+
+def test_experience_refuse_zero_repetitions():
+    with pytest.raises(ValueError, match="n_repetitions"):
+        experience(0.6, 0, 0)
