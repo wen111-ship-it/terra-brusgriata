@@ -1,6 +1,13 @@
 # terra-brusgriata
 logicielle simulation incendie 
 
+## Question 2.3 — Densité et massifs connectés
+
+Sur les trois forêts de 100 × 100 générées avec la graine 0, la plus grande
+composante d'arbres contient 18 cases à la densité 0,3, 3 307 à 0,6 et 9 020 à
+0,9. Dans cet exemple, les grands massifs connectés apparaissent à partir de
+0,6; le résultat dépend de la graine.
+
 ## Question 7.4 — Transition de percolation
 
 Avec la courbe de la question 7.3 (grille de 100 × 100, 30 répétitions par
