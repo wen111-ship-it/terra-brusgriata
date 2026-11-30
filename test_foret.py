@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pytest
 
-from affichage import animer, afficher
+from affichage import animer, afficher, afficher_humidite
 from experiences import comparer_graines, experience_riviere
 from foret import (
     ARBRE,
@@ -89,6 +89,26 @@ def test_animer_cree_une_animation_pour_chaque_grille(monkeypatch):
 def test_animer_refuse_un_historique_vide():
     with pytest.raises(ValueError, match="au moins une grille"):
         animer([])
+
+
+def test_afficher_humidite_utilise_blues_et_une_barre_de_couleur(monkeypatch):
+    monkeypatch.setattr(plt, "show", lambda: None)
+    grille = np.array([[VIDE, ARBRE], [FEU, CENDRE]])
+    humidite = np.array([[0.0, 0.25], [0.75, 1.0]])
+
+    figure, axes = afficher_humidite(grille, humidite)
+
+    image = axes[1].images[0]
+    assert image.get_cmap().name == "Blues"
+    assert image.norm.vmin == 0
+    assert image.norm.vmax == 1
+    assert len(figure.axes) == 3
+    plt.close(figure)
+
+
+def test_afficher_humidite_refuse_les_formes_differentes():
+    with pytest.raises(ValueError, match="même forme"):
+        afficher_humidite(np.zeros((2, 2)), np.zeros((3, 3)))
 
 
 def test_afficher_comparaison_densites_utilise_trois_grilles_identiques_en_graine(

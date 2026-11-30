@@ -50,3 +50,21 @@ def animer(historique):
     )
     plt.show()
     return animation
+
+
+def afficher_humidite(grille, humidite):
+    """Affiche la forêt et sa carte d'humidité avec une échelle continue."""
+    if grille.shape != humidite.shape:
+        raise ValueError("La grille et l'humidité doivent avoir la même forme.")
+
+    figure, axes = plt.subplots(1, 2, figsize=(10, 4))
+    axes[0].imshow(grille, cmap=COULEURS_ETATS, vmin=0, vmax=3)
+    axes[0].set_title("Forêt")
+    image_humidite = axes[1].imshow(
+        humidite, cmap="Blues", vmin=0, vmax=1
+    )
+    axes[1].set_title("Humidité")
+    figure.colorbar(image_humidite, ax=axes[1], label="Humidité")
+    figure.tight_layout()
+    plt.show()
+    return figure, axes
