@@ -1,6 +1,7 @@
 import numpy as np
 
 from foret import (
+    ARBRE,
     CENDRE,
     FEU,
     allumer_bord_gauche,
@@ -10,6 +11,26 @@ from foret import (
     humidite_riviere,
     simuler,
 )
+
+
+def bilan(historique):
+    """Résume la proportion brûlée, la durée et le pic de feu."""
+    if not historique:
+        raise ValueError("L'historique doit contenir au moins une grille.")
+
+    initiale = historique[0]
+    finale = historique[-1]
+    arbres_initiaux = initiale == ARBRE
+    nombre_arbres = int(np.count_nonzero(arbres_initiaux))
+    nombre_brule = int(np.count_nonzero(arbres_initiaux & (finale == CENDRE)))
+    proportion_brulee = nombre_brule / nombre_arbres if nombre_arbres else 0.0
+    feu_maximal = max(int(np.count_nonzero(grille == FEU)) for grille in historique)
+
+    return {
+        "proportion_brulee": proportion_brulee,
+        "duree_tours": len(historique) - 1,
+        "feu_maximal": feu_maximal,
+    }
 
 
 def comparer_graines(

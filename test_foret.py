@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from affichage import animer, afficher, afficher_humidite
-from experiences import comparer_graines, experience_riviere
+from experiences import bilan, comparer_graines, experience_riviere
 from foret import (
     ARBRE,
     CENDRE,
@@ -345,3 +345,33 @@ def test_experience_riviere_renvoie_les_taux_d_arret():
     assert resultat["largeurs_arret_majoritaire"] == [
         zone for zone, taux in resultat["taux_arret"].items() if taux > 0.5
     ]
+
+
+def test_bilan_mesure_proportion_duree_et_pic_de_feu():
+    historique = [
+        np.array([[FEU, ARBRE, ARBRE, VIDE]]),
+        np.array([[CENDRE, FEU, ARBRE, VIDE]]),
+        np.array([[CENDRE, CENDRE, FEU, VIDE]]),
+        np.array([[CENDRE, CENDRE, CENDRE, VIDE]]),
+    ]
+
+    resultat = bilan(historique)
+
+    assert resultat == {
+        "proportion_brulee": 1.0,
+        "duree_tours": 3,
+        "feu_maximal": 1,
+    }
+
+
+def test_bilan_retourne_zero_si_la_foret_initiale_est_vide():
+    assert bilan([np.full((2, 2), VIDE)]) == {
+        "proportion_brulee": 0.0,
+        "duree_tours": 0,
+        "feu_maximal": 0,
+    }
+
+
+def test_bilan_refuse_un_historique_vide():
+    with pytest.raises(ValueError, match="au moins une grille"):
+        bilan([])
