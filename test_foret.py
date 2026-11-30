@@ -5,7 +5,16 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from affichage import afficher
-from foret import ARBRE, CENDRE, FEU, VIDE, compter, creer_foret, voisins
+from foret import (
+    ARBRE,
+    CENDRE,
+    FEU,
+    VIDE,
+    compter,
+    creer_foret,
+    etape_deterministe,
+    voisins,
+)
 from main import afficher_comparaison_densites
 
 
@@ -75,3 +84,13 @@ def test_afficher_comparaison_densites_utilise_trois_grilles_identiques_en_grain
 def test_voisins_retourne_uniquement_les_cases_dans_les_limites():
     assert voisins(0, 0, 3, 3) == [(1, 0), (0, 1)]
     assert voisins(1, 1, 3, 3) == [(0, 1), (2, 1), (1, 0), (1, 2)]
+
+
+def test_etape_deterministe_met_a_jour_simultanement_et_ne_modifie_pas_source():
+    grille = np.array([[FEU, ARBRE, ARBRE, VIDE]])
+
+    nouvelle = etape_deterministe(grille)
+
+    assert np.array_equal(nouvelle, [[CENDRE, FEU, ARBRE, VIDE]])
+    assert np.array_equal(grille, [[FEU, ARBRE, ARBRE, VIDE]])
+    assert nouvelle is not grille

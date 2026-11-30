@@ -47,6 +47,24 @@ def voisins(ligne, colonne, hauteur, largeur):
     return resultat
 
 
+def etape_deterministe(grille):
+    """Renvoie une nouvelle grille après un tour de propagation déterministe."""
+    hauteur, largeur = grille.shape
+    nouvelle = grille.copy()
+
+    for ligne in range(hauteur):
+        for colonne in range(largeur):
+            if grille[ligne, colonne] == FEU:
+                nouvelle[ligne, colonne] = CENDRE
+            elif grille[ligne, colonne] == ARBRE:
+                for voisine in voisins(ligne, colonne, hauteur, largeur):
+                    if grille[voisine] == FEU:
+                        nouvelle[ligne, colonne] = FEU
+                        break
+
+    return nouvelle
+
+
 if __name__ == "__main__":
     rng = np.random.default_rng()
     print(creer_foret(10, 10, 0.3, rng))
