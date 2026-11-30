@@ -101,6 +101,33 @@ def creer_etat(grille):
     }
 
 
+def humidite_uniforme(forme, valeur):
+    """Renvoie une carte d'humidité constante, avec une valeur entre 0 et 1."""
+    if not 0 <= valeur <= 1:
+        raise ValueError("valeur doit être comprise entre 0 et 1.")
+    return np.full(forme, valeur, dtype=float)
+
+
+def humidite_aleatoire(forme, maxi, rng):
+    """Renvoie une humidité aléatoire entre 0 et maxi pour chaque case."""
+    if not 0 <= maxi <= 1:
+        raise ValueError("maxi doit être compris entre 0 et 1.")
+    return rng.random(forme) * maxi
+
+
+def humidite_riviere(forme, colonne, largeur_zone):
+    """Renvoie une bande humide dont l'humidité décroît jusqu'à largeur_zone."""
+    if largeur_zone <= 0:
+        raise ValueError("largeur_zone doit être strictement positive.")
+    hauteur, largeur = forme
+    if not 0 <= colonne < largeur:
+        raise ValueError("colonne doit désigner une colonne de la grille.")
+
+    distances = np.abs(np.arange(largeur) - colonne)
+    profil = np.clip(1 - distances / largeur_zone, 0, 1)
+    return np.broadcast_to(profil, (hauteur, largeur)).copy()
+
+
 def etape(etat, rng, p_base=0.6):
     """Fait avancer l'état d'un tour en tenant compte de l'humidité."""
     grille = etat["grille"]

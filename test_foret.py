@@ -18,6 +18,9 @@ from foret import (
     etape_deterministe,
     etape,
     probabilite_inflammation,
+    humidite_aleatoire,
+    humidite_riviere,
+    humidite_uniforme,
     simuler,
     simuler_deterministe,
     voisins,
@@ -182,6 +185,27 @@ def test_humidite_maximale_empeche_l_inflammation():
     assert np.count_nonzero(etat["grille"] == FEU) == 0
     assert np.count_nonzero(etat["grille"] == ARBRE) == 8
     assert etat["grille"][1, 1] == CENDRE
+
+
+def test_generateurs_humidite_creent_des_cartes_valides():
+    uniforme = humidite_uniforme((2, 3), 0.4)
+    aleatoire = humidite_aleatoire((2, 3), 0.7, np.random.default_rng(12))
+    riviere = humidite_riviere((2, 5), colonne=2, largeur_zone=2)
+
+    assert uniforme.shape == (2, 3)
+    assert np.all(uniforme == 0.4)
+    assert aleatoire.shape == (2, 3)
+    assert np.all((aleatoire >= 0) & (aleatoire <= 0.7))
+    assert np.allclose(riviere, [[0, 0.5, 1, 0.5, 0], [0, 0.5, 1, 0.5, 0]])
+
+
+def test_generateurs_humidite_refusent_des_parametres_invalides():
+    with pytest.raises(ValueError):
+        humidite_uniforme((2, 2), 1.1)
+    with pytest.raises(ValueError):
+        humidite_aleatoire((2, 2), -0.1, np.random.default_rng(0))
+    with pytest.raises(ValueError):
+        humidite_riviere((2, 2), colonne=2, largeur_zone=1)
 
 
 def test_simuler_conserve_une_copie_de_chaque_tour_et_respecte_la_limite():
