@@ -18,6 +18,7 @@ from foret import (
     CENDRE,
     FEU,
     VIDE,
+    allumer_bord_gauche,
     compter,
     creer_foret,
     creer_etat,
@@ -435,6 +436,28 @@ def test_nombre_total_de_cases_reste_constant_a_chaque_tour():
     assert all(
         sum(compter(grille).values()) == nombre_cases for grille in historique
     )
+
+
+def test_foret_vide_sans_feu_ne_fait_aucun_tour():
+    etat = creer_etat(np.full((3, 4), VIDE))
+
+    historique = simuler(etat, np.random.default_rng(5))
+
+    assert len(historique) == 1
+    assert etat["tour"] == 0
+    assert np.all(historique[0] == VIDE)
+
+
+def test_grille_d_une_case_allumee_s_eteint_correctement():
+    grille = np.array([[ARBRE]])
+    allumer_bord_gauche(grille)
+    etat = creer_etat(grille)
+
+    historique = simuler(etat, np.random.default_rng(6), p_base=1)
+
+    assert len(historique) == 2
+    assert historique[-1][0, 0] == CENDRE
+    assert compter(historique[-1])["feu"] == 0
 
 
 def test_experience_est_reproductible_et_renvoie_moyenne_et_ecart_type():
