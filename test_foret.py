@@ -1,0 +1,60 @@
+import matplotlib
+matplotlib.use("Agg")
+
+import matplotlib.pyplot as plt
+import numpy as np
+
+from affichage import afficher
+from foret import ARBRE, CENDRE, FEU, VIDE, compter, voisins
+from main import afficher_comparaison_densites
+
+
+def test_compter_renvoie_le_nombre_de_cases_par_etat():
+    grille = np.array([[VIDE, ARBRE], [FEU, CENDRE], [ARBRE, VIDE]])
+
+    assert compter(grille) == {
+        "vide": 2,
+        "arbre": 2,
+        "feu": 1,
+        "cendre": 1,
+    }
+
+
+def test_afficher_garde_la_meme_echelle_sans_arbre(monkeypatch):
+    monkeypatch.setattr(plt, "show", lambda: None)
+    grille = np.full((2, 2), VIDE)
+
+    afficher(grille, "Sans arbres")
+
+    image = plt.gca().images[-1]
+    assert image.norm.vmin == 0
+    assert image.norm.vmax == 3
+    assert image.get_cmap().N == 4
+    assert plt.gca().get_title() == "Sans arbres"
+    assert [texte.get_text() for texte in plt.gca().get_legend().get_texts()] == [
+        "Vide",
+        "Arbre",
+        "Feu",
+        "Cendre",
+    ]
+    plt.close()
+
+
+def test_afficher_comparaison_densites_utilise_trois_grilles_identiques_en_graine(
+    monkeypatch,
+):
+    monkeypatch.setattr(plt, "show", lambda: None)
+
+    figure, axes = afficher_comparaison_densites(graine=5)
+
+    assert len(axes) == 3
+    grilles = [axe.images[0].get_array() for axe in axes]
+    assert all(grille.shape == (100, 100) for grille in grilles)
+    assert np.all(grilles[0] <= grilles[1])
+    assert np.all(grilles[1] <= grilles[2])
+    plt.close(figure)
+
+
+def test_voisins_retourne_uniquement_les_cases_dans_les_limites():
+    assert voisins(0, 0, 3, 3) == [(1, 0), (0, 1)]
+    assert voisins(1, 1, 3, 3) == [(0, 1), (2, 1), (1, 0), (1, 2)]
