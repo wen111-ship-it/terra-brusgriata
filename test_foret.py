@@ -12,6 +12,7 @@ from experiences import (
     comparer_graines,
     experience,
     experience_riviere,
+    mesurer_temps_experience,
     tracer_transition_densite,
 )
 from foret import (
@@ -524,3 +525,20 @@ def test_comparer_tailles_grille_trace_une_courbe_par_taille(monkeypatch):
     assert all(len(valeurs["moyennes"]) == 2 for valeurs in resultats.values())
     assert len(axe.containers) == 2
     plt.close(figure)
+
+
+def test_mesurer_temps_experience_renvoie_duree_et_statistiques(monkeypatch):
+    horodatages = iter((10.0, 10.25))
+    monkeypatch.setattr("experiences.time.perf_counter", lambda: next(horodatages))
+
+    resultat = mesurer_temps_experience(
+        densite=0.5,
+        n_repetitions=1,
+        graine=4,
+        hauteur=4,
+        largeur=4,
+    )
+
+    assert resultat["duree_secondes"] == pytest.approx(0.25)
+    assert 0 <= resultat["moyenne"] <= 1
+    assert resultat["ecart_type"] >= 0

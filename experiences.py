@@ -1,3 +1,5 @@
+import time
+
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -160,6 +162,30 @@ def comparer_tailles_grille(
     figure.tight_layout()
     plt.show()
     return densites, resultats, figure, axe
+
+
+def mesurer_temps_experience(
+    densite=0.7,
+    n_repetitions=30,
+    graine=0,
+    hauteur=100,
+    largeur=100,
+):
+    """Mesure le temps écoulé pour une expérience statistique."""
+    debut = time.perf_counter()
+    moyenne, ecart_type = experience(
+        densite,
+        n_repetitions,
+        graine,
+        hauteur=hauteur,
+        largeur=largeur,
+    )
+    duree = time.perf_counter() - debut
+    return {
+        "duree_secondes": duree,
+        "moyenne": moyenne,
+        "ecart_type": ecart_type,
+    }
 
 
 def comparer_graines(
