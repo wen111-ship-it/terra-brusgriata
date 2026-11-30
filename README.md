@@ -14,6 +14,16 @@ Source : Robert M. Ziff, [Results for a critical threshold, the
 correction-to-scaling exponent and susceptibility amplitude ratio for 2d
 percolation](https://arxiv.org/abs/1103.3243), 2011.
 
+## Question 5.3 — Largeur de la zone humide
+
+Avec `experience_riviere([1, 2, 4, 6, 8, 10, 12, 15, 20, 25])` (grille
+100 × 100, densité 0,9, `p_base=1`, graine 0, 30 répétitions), la première
+largeur testée qui arrête le feu dans plus de la moitié des cas est 10 :
+76,7 % des simulations s'arrêtent avant la rive opposée. Le profil de rivière
+est plafonné à 0,8 pour qu'il reste une probabilité non nulle de propagation;
+une colonne à humidité 1 rendrait le franchissement impossible quelle que soit
+la largeur de la zone.
+
 ## Question 7.6 — Temps de calcul
 
 La mesure se lance avec `mesurer_temps_experience()` dans `experiences.py`.

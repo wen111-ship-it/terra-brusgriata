@@ -6,6 +6,7 @@ VIDE = 0
 ARBRE = 1
 FEU = 2
 CENDRE = 3
+HUMIDITE_RIVIERE_MAX = 0.8
 
 def creer_foret(hauteur, largeur, densite, rng):
     """Renvoie une grille où chaque case est ARBRE avec une probabilité densite, VIDE sinon."""
@@ -133,7 +134,11 @@ def humidite_aleatoire(forme, maxi, rng):
 
 
 def humidite_riviere(forme, colonne, largeur_zone):
-    """Renvoie une bande humide dont l'humidité décroît jusqu'à largeur_zone."""
+    """Renvoie une bande humide décroissant de 0,8 à 0 sur largeur_zone.
+
+    Garder le maximum sous 1 évite de transformer la colonne de la rivière en
+    barrière absolument infranchissable dans le modèle probabiliste.
+    """
     if largeur_zone <= 0:
         raise ValueError("largeur_zone doit être strictement positive.")
     hauteur, largeur = forme
@@ -141,7 +146,9 @@ def humidite_riviere(forme, colonne, largeur_zone):
         raise ValueError("colonne doit désigner une colonne de la grille.")
 
     distances = np.abs(np.arange(largeur) - colonne)
-    profil = np.clip(1 - distances / largeur_zone, 0, 1)
+    profil = HUMIDITE_RIVIERE_MAX * np.clip(
+        1 - distances / largeur_zone, 0, 1
+    )
     return np.broadcast_to(profil, (hauteur, largeur)).copy()
 
 

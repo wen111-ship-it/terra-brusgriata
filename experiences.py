@@ -237,9 +237,9 @@ def experience_riviere(
     n_repetitions=30,
     hauteur=100,
     largeur=100,
-    densite=0.8,
+    densite=0.9,
     graine=0,
-    p_base=0.6,
+    p_base=1.0,
 ):
     """Mesure le taux d'arrêt avant la rive opposée pour plusieurs largeurs.
 

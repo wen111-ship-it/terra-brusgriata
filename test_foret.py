@@ -274,7 +274,9 @@ def test_generateurs_humidite_creent_des_cartes_valides():
     assert np.all(uniforme == 0.4)
     assert aleatoire.shape == (2, 3)
     assert np.all((aleatoire >= 0) & (aleatoire <= 0.7))
-    assert np.allclose(riviere, [[0, 0.5, 1, 0.5, 0], [0, 0.5, 1, 0.5, 0]])
+    assert np.allclose(
+        riviere, [[0, 0.4, 0.8, 0.4, 0], [0, 0.4, 0.8, 0.4, 0]]
+    )
 
 
 def test_generateurs_humidite_refusent_des_parametres_invalides():
