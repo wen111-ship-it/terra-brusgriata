@@ -114,3 +114,210 @@ def test_grille_d_une_case_allumee_s_eteint_correctement():
     assert len(historique) == 2
     assert historique[-1][0, 0] == CENDRE
     assert compter(historique[-1])["feu"] == 0
+
+
+def test_animer_formes_feu_vent_compare_trois_foyers_centraux(monkeypatch):
+    import main
+
+    scenarios = []
+
+    def simuler_factice(etat, rng, p_base):
+        scenarios.append(
+            (etat["grille"].copy(), etat["vent"], etat["force_vent"])
+        )
+        return [etat["grille"].copy()]
+
+    def animer_factice(historiques, titres):
+        return historiques, titres
+
+    monkeypatch.setattr(main, "simuler", simuler_factice)
+    monkeypatch.setattr(main, "animer_comparaison", animer_factice)
+
+    historiques, titres = main.animer_formes_feu_vent(
+        taille=5, densite=1, p_base=0.6
+    )
+
+    assert len(historiques) == 3
+    assert titres == [
+        "Force du vent : 0.0",
+        "Force du vent : 0.5",
+        "Force du vent : 1.0",
+    ]
+    assert [scenario[2] for scenario in scenarios] == [0.0, 0.5, 1.0]
+    assert all(scenario[1] == (0.0, 1.0) for scenario in scenarios)
+    assert all(scenario[0][2, 2] == FEU for scenario in scenarios)
+
+
+def test_animer_comparaison_ne_recommence_pas_et_garde_les_tours_synchronises(
+    monkeypatch,
+):
+    import affichage
+
+    configuration = {}
+
+    def creer_animation(figure, fonction, frames, interval, blit, repeat):
+        configuration.update(
+            frames=frames,
+            interval=interval,
+            blit=blit,
+            repeat=repeat,
+        )
+        fonction(frames - 1)
+        return object()
+
+    monkeypatch.setattr(affichage, "FuncAnimation", creer_animation)
+    monkeypatch.setattr(affichage.plt, "show", lambda: None)
+
+    historique_court = [np.zeros((2, 2)), np.ones((2, 2))]
+    historique_long = [
+        np.zeros((2, 2)),
+        np.ones((2, 2)),
+        np.full((2, 2), 2),
+    ]
+    affichage.animer_comparaison(
+        [historique_court, historique_long], ["Vent faible", "Vent fort"]
+    )
+
+    assert configuration == {
+        "frames": 3,
+        "interval": 250,
+        "blit": True,
+        "repeat": False,
+    }
+
+
+def test_controles_animation_proposent_trois_vitesses_et_pause(monkeypatch):
+    import affichage
+
+    class FauxBouton:
+        def __init__(self, axe, etiquette):
+            self.etiquette = etiquette
+            self.label = self
+            self.rappel = None
+
+        def on_clicked(self, rappel):
+            self.rappel = rappel
+
+        def set_text(self, texte):
+            self.etiquette = texte
+
+        def cliquer(self):
+            self.rappel(None)
+
+    class FauxTimer:
+        interval = 250
+        arretes = 0
+        demarrages = 0
+
+        def stop(self):
+            self.arretes += 1
+
+        def start(self):
+            self.demarrages += 1
+
+    class FausseAnimation:
+        event_source = FauxTimer()
+
+    boutons = []
+
+    def creer_bouton(axe, etiquette):
+        bouton = FauxBouton(axe, etiquette)
+        boutons.append(bouton)
+        return bouton
+
+    monkeypatch.setattr(affichage, "Button", creer_bouton)
+    figure = affichage.plt.figure()
+    animation = FausseAnimation()
+    affichage._ajouter_controles_animation(figure, animation)
+
+    bouton_pause, bouton_normale, bouton_vitesse_x2, bouton_vitesse_x4 = boutons
+    assert bouton_normale.etiquette == "Normale"
+    assert bouton_vitesse_x2.etiquette == "x2"
+    assert bouton_vitesse_x4.etiquette == "x4"
+    bouton_pause.cliquer()
+    assert animation.event_source.arretes == 1
+    assert bouton_pause.etiquette == "Reprendre"
+
+    bouton_pause.cliquer()
+    assert animation.event_source.demarrages == 1
+    assert bouton_pause.etiquette == "Pause"
+
+    bouton_normale.cliquer()
+    assert animation.event_source.interval == 250
+    bouton_vitesse_x2.cliquer()
+    assert animation.event_source.interval == 125
+    bouton_vitesse_x4.cliquer()
+    assert animation.event_source.interval == 62
+    affichage.plt.close(figure)
+
+
+def test_afficher_modes_bascule_entre_densites_et_animation_feu(monkeypatch):
+    import affichage
+
+    class FauxBouton:
+        def __init__(self, axe, etiquette):
+            self.etiquette = etiquette
+            self.label = self
+            self.rappel = None
+
+        def on_clicked(self, rappel):
+            self.rappel = rappel
+
+        def set_text(self, texte):
+            self.etiquette = texte
+
+        def cliquer(self):
+            self.rappel(None)
+
+    class FauxTimer:
+        interval = 250
+        arretes = 0
+
+        def stop(self):
+            self.arretes += 1
+
+        def start(self):
+            pass
+
+    class FausseAnimation:
+        def __init__(self, figure, fonction, frames, interval, blit, repeat):
+            self.event_source = FauxTimer()
+            fonction(0)
+
+    boutons = []
+
+    def creer_bouton(axe, etiquette):
+        bouton = FauxBouton(axe, etiquette)
+        boutons.append(bouton)
+        return bouton
+
+    monkeypatch.setattr(affichage, "Button", creer_bouton)
+    monkeypatch.setattr(affichage, "FuncAnimation", FausseAnimation)
+    monkeypatch.setattr(affichage.plt, "show", lambda: None)
+    historiques_appeles = []
+
+    def generer_historiques():
+        historiques_appeles.append(True)
+        grille_feu = np.array([[FEU, ARBRE], [ARBRE, ARBRE]])
+        grille_cendre = np.array([[CENDRE, FEU], [ARBRE, ARBRE]])
+        return [[grille_feu, grille_cendre] for _ in range(3)]
+
+    grilles_normales = [np.zeros((2, 2)) for _ in range(3)]
+    figure, axes = affichage.afficher_modes(
+        grilles_normales,
+        ["Densité : 0.3", "Densité : 0.6", "Densité : 0.9"],
+        generer_historiques,
+        ["Vent : 0", "Vent : 0.5", "Vent : 1"],
+    )
+
+    bouton_mode, _, _, _, _ = boutons
+    assert bouton_mode.etiquette == "Mode feu"
+    bouton_mode.cliquer()
+    assert bouton_mode.etiquette == "Mode normal"
+    assert len(historiques_appeles) == 1
+    assert all(axes[indice].images[0].get_array()[0, 0] == FEU for indice in range(3))
+
+    bouton_mode.cliquer()
+    assert bouton_mode.etiquette == "Mode feu"
+    assert all(np.all(axes[indice].images[0].get_array() == 0) for indice in range(3))
+    affichage.plt.close(figure)
