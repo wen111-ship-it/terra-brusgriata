@@ -16,6 +16,14 @@ graine de propagation 1), les cinq simulations brûlent respectivement 350, 204,
 varient sensiblement avec le hasard de propagation. La répétition avec la même
 graine donne exactement la même grille finale (`np.array_equal`).
 
+## Question 6.3 — Forme des incendies sous le vent
+
+Avec `comparer_formes_feu_vent()` (forêt sèche de 150 × 150, densité 0,8,
+`p_base=0,6`, graine 0), le feu sans vent reste compact autour du foyer
+(40 cases brûlées). À force 0,5, il s'étire vers la droite; à force 1, la
+propagation contre le vent est bloquée et la zone est fortement orientée vers
+l'aval. La forme exacte dépend de la graine.
+
 ## Question 7.4 — Transition de percolation
 
 Avec la courbe de la question 7.3 (grille de 100 × 100, 30 répétitions par
