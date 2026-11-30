@@ -6,7 +6,13 @@ import numpy as np
 import pytest
 
 from affichage import animer, afficher, afficher_humidite
-from experiences import bilan, comparer_graines, experience, experience_riviere
+from experiences import (
+    bilan,
+    comparer_graines,
+    experience,
+    experience_riviere,
+    tracer_transition_densite,
+)
 from foret import (
     ARBRE,
     CENDRE,
@@ -401,3 +407,25 @@ def test_experience_est_reproductible_et_renvoie_moyenne_et_ecart_type():
 def test_experience_refuse_zero_repetitions():
     with pytest.raises(ValueError, match="n_repetitions"):
         experience(0.6, 0, 0)
+
+
+def test_transition_densite_trace_les_donnees_avec_erreurs(monkeypatch):
+    monkeypatch.setattr(plt, "show", lambda: None)
+
+    densites, moyennes, ecarts, figure, axe = tracer_transition_densite(
+        densites=[0, 0.5, 1],
+        n_repetitions=30,
+        graine=12,
+        taille=6,
+    )
+
+    assert np.array_equal(densites, [0, 0.5, 1])
+    assert len(moyennes) == len(ecarts) == 3
+    assert np.all((moyennes >= 0) & (moyennes <= 1))
+    assert len(axe.containers) == 1
+    plt.close(figure)
+
+
+def test_transition_densite_impose_trente_repetitions():
+    with pytest.raises(ValueError, match="au moins 30"):
+        tracer_transition_densite(densites=[0.5], n_repetitions=29)

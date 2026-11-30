@@ -1,3 +1,4 @@
+import matplotlib.pyplot as plt
 import numpy as np
 
 from foret import (
@@ -64,6 +65,45 @@ def experience(
         proportions.append(bilan(historique)["proportion_brulee"])
 
     return float(np.mean(proportions)), float(np.std(proportions))
+
+
+def tracer_transition_densite(
+    densites=None,
+    n_repetitions=30,
+    graine=0,
+    taille=100,
+):
+    """Trace la proportion moyenne d'arbres brûlés avec barres d'erreur."""
+    if n_repetitions < 30:
+        raise ValueError("Il faut au moins 30 répétitions par densité.")
+    if densites is None:
+        densites = np.linspace(0, 1, 51)
+    densites = np.asarray(densites, dtype=float)
+    if np.any((densites < 0) | (densites > 1)):
+        raise ValueError("Chaque densité doit être comprise entre 0 et 1.")
+
+    moyennes = []
+    ecarts_types = []
+    for densite in densites:
+        moyenne, ecart_type = experience(
+            float(densite),
+            n_repetitions,
+            graine,
+            hauteur=taille,
+            largeur=taille,
+        )
+        moyennes.append(moyenne)
+        ecarts_types.append(ecart_type)
+
+    figure, axe = plt.subplots()
+    axe.errorbar(densites, moyennes, yerr=ecarts_types, fmt="o-")
+    axe.set_xlabel("Densité initiale")
+    axe.set_ylabel("Proportion moyenne brûlée")
+    axe.set_title("Propagation du feu selon la densité")
+    axe.grid(True)
+    figure.tight_layout()
+    plt.show()
+    return densites, np.asarray(moyennes), np.asarray(ecarts_types), figure, axe
 
 
 def comparer_graines(
