@@ -9,12 +9,7 @@ CENDRE = 3
 
 def creer_foret(hauteur, largeur, densite, rng):
     """Renvoie une grille où chaque case est ARBRE avec une probabilité densite, VIDE sinon."""
-    foret = np.zeros((hauteur, largeur), dtype=int)  # Crée une grille vide
-    for i in range(hauteur):
-        for j in range(largeur):
-            if rng.random() < densite:
-                foret[i, j] = ARBRE  # Place un arbre
-    return foret
+    return (rng.random((hauteur, largeur)) < densite).astype(int)
 
 def allumer(grille, ligne, colonne):
     """Met le feu à une case en modifiant la grille passée en paramètre."""

@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from affichage import afficher
-from foret import ARBRE, CENDRE, FEU, VIDE, compter, voisins
+from foret import ARBRE, CENDRE, FEU, VIDE, compter, creer_foret, voisins
 from main import afficher_comparaison_densites
 
 
@@ -18,6 +18,23 @@ def test_compter_renvoie_le_nombre_de_cases_par_etat():
         "feu": 1,
         "cendre": 1,
     }
+
+
+def test_creer_foret_est_reproductible_et_respecte_la_forme():
+    premiere = creer_foret(8, 5, 0.4, np.random.default_rng(42))
+    seconde = creer_foret(8, 5, 0.4, np.random.default_rng(42))
+
+    assert premiere.shape == (8, 5)
+    assert np.array_equal(premiere, seconde)
+    assert np.all((premiere == VIDE) | (premiere == ARBRE))
+
+
+def test_creer_foret_gere_les_densites_extremes():
+    vide = creer_foret(2, 3, 0, np.random.default_rng(0))
+    pleine = creer_foret(2, 3, 1, np.random.default_rng(0))
+
+    assert np.all(vide == VIDE)
+    assert np.all(pleine == ARBRE)
 
 
 def test_afficher_garde_la_meme_echelle_sans_arbre(monkeypatch):
