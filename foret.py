@@ -48,7 +48,12 @@ def voisins(ligne, colonne, hauteur, largeur):
 
 
 def etape_deterministe(grille):
-    """Renvoie une nouvelle grille après un tour de propagation déterministe."""
+    """Renvoie une nouvelle grille après un tour de propagation déterministe.
+
+    Une mise à jour en place de [FEU, ARBRE, ARBRE, ARBRE, ARBRE], parcourue
+    de gauche à droite, ferait brûler toute la ligne en un tour : chaque arbre
+    nouvellement en feu allumerait aussitôt le suivant. La copie évite cela.
+    """
     hauteur, largeur = grille.shape
     nouvelle = grille.copy()
 
