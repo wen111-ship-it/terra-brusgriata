@@ -27,7 +27,7 @@ from foret import (
     vent_depuis_angle,
     voisins,
 )
-from main import afficher_comparaison_densites
+from main import afficher_comparaison_densites, comparer_formes_feu_vent
 
 
 def test_compter_renvoie_le_nombre_de_cases_par_etat():
@@ -125,6 +125,24 @@ def test_afficher_comparaison_densites_utilise_trois_grilles_identiques_en_grain
     assert all(grille.shape == (100, 100) for grille in grilles)
     assert np.all(grilles[0] <= grilles[1])
     assert np.all(grilles[1] <= grilles[2])
+    plt.close(figure)
+
+
+def test_comparer_formes_feu_vent_affiche_les_trois_forces(monkeypatch):
+    monkeypatch.setattr(plt, "show", lambda: None)
+
+    finales, figure, axes = comparer_formes_feu_vent(
+        graine=5, taille=8, densite=0, p_base=0
+    )
+
+    assert len(finales) == 3
+    assert len(axes) == 3
+    assert [axe.get_title() for axe in axes] == [
+        "Force du vent : 0.0",
+        "Force du vent : 0.5",
+        "Force du vent : 1.0",
+    ]
+    assert all(grille[4, 4] == CENDRE for grille in finales)
     plt.close(figure)
 
 
