@@ -13,3 +13,14 @@ def creer_foret(hauteur, largeur, densite, rng):
     return foret
 foret = creer_foret(10, 10, 0.3, rng)
 print(foret)
+
+def allumer(grille, ligne, colonne):
+    """Met le feu à une case en modifiant la grille passée en paramètre."""
+    grille[ligne, colonne] = 2
+
+
+def allumer_bord_gauche(grille):
+    """Enflamme sur place tous les arbres de la première colonne."""
+    for ligne in range(grille.shape[0]):
+        if grille[ligne, 0] == 1:
+            allumer(grille, ligne, 0)
