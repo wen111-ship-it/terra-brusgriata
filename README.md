@@ -8,6 +8,14 @@ composante d'arbres contient 18 cases à la densité 0,3, 3 307 à 0,6 et 9 020 
 0,9. Dans cet exemple, les grands massifs connectés apparaissent à partir de
 0,6; le résultat dépend de la graine.
 
+## Question 4.5 — Reproductibilité
+
+Avec `comparer_graines()` (forêt 100 × 100, densité 0,7, graine forêt 0 et
+graine de propagation 1), les cinq simulations brûlent respectivement 350, 204,
+311, 305 et 263 arbres. Les résultats restent du même ordre de grandeur, mais
+varient sensiblement avec le hasard de propagation. La répétition avec la même
+graine donne exactement la même grille finale (`np.array_equal`).
+
 ## Question 7.4 — Transition de percolation
 
 Avec la courbe de la question 7.3 (grille de 100 × 100, 30 répétitions par
