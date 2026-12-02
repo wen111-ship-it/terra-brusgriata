@@ -3,6 +3,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from affichage import COULEURS_ETATS, afficher_modes, animer_comparaison
+from experiences import tracer_transition_densite
 from foret import (
     FEU,
     allumer_bord_gauche,
@@ -92,7 +93,13 @@ def lancer_interface(graine=0):
 
     forces = (0.0, 0.5, 1.0)
     titres_feu = ["Force du vent : {}".format(force) for force in forces]
-    return afficher_modes(grilles, titres, generer_historiques_feu, titres_feu)
+    return afficher_modes(
+        grilles,
+        titres,
+        generer_historiques_feu,
+        titres_feu,
+        afficher_courbe=tracer_transition_densite,
+    )
 
 
 def comparer_probabilites_propagation(graine=0, taille=150, densite=0.7):

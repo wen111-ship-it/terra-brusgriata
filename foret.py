@@ -4,6 +4,34 @@ VIDE = 0
 ARBRE = 1
 FEU = 2
 CENDRE = 3
+
+EAU = 0
+ROCHE = 1
+ROUTE = 2
+PRAIRIE = 3
+MAQUIS = 4
+FORET = 5
+HABITATION = 6
+
+NOMS_TYPES = {
+    EAU: "Eau",
+    ROCHE: "Roche",
+    ROUTE: "Route",
+    PRAIRIE: "Prairie",
+    MAQUIS: "Maquis",
+    FORET: "Forêt",
+    HABITATION: "Habitation",
+}
+INFLAMMABILITE = {
+    EAU: 0.0,
+    ROCHE: 0.0,
+    ROUTE: 0.0,
+    PRAIRIE: 0.7,
+    MAQUIS: 1.3,
+    FORET: 1.0,
+    HABITATION: 0.4,
+}
+
 HUMIDITE_RIVIERE_MAX = 0.8
 
 def creer_foret(hauteur, largeur, densite, rng):

@@ -16,6 +16,16 @@ graine de propagation 1), les cinq simulations brûlent respectivement 350, 204,
 varient sensiblement avec le hasard de propagation. La répétition avec la même
 graine donne exactement la même grille finale (`np.array_equal`).
 
+## Question 5.3 — Largeur de la zone humide
+
+Avec `experience_riviere([1, 2, 4, 6, 8, 10, 12, 15, 20, 25])` (grille
+100 × 100, densité 0,9, `p_base=1`, graine 0, 30 répétitions), la première
+largeur testée qui arrête le feu dans plus de la moitié des cas est 10 :
+76,7 % des simulations s'arrêtent avant la rive opposée. Le profil de rivière
+est plafonné à 0,8 pour qu'il reste une probabilité non nulle de propagation;
+une colonne à humidité 1 rendrait le franchissement impossible quelle que soit
+la largeur de la zone.
+
 ## Question 6.3 — Forme des incendies sous le vent
 
 Avec `comparer_formes_feu_vent()` (forêt sèche de 150 × 150, densité 0,8,
@@ -45,16 +55,6 @@ l'effet de taille finie.
 Source : Robert M. Ziff, [Results for a critical threshold, the
 correction-to-scaling exponent and susceptibility amplitude ratio for 2d
 percolation](https://arxiv.org/abs/1103.3243), 2011.
-
-## Question 5.3 — Largeur de la zone humide
-
-Avec `experience_riviere([1, 2, 4, 6, 8, 10, 12, 15, 20, 25])` (grille
-100 × 100, densité 0,9, `p_base=1`, graine 0, 30 répétitions), la première
-largeur testée qui arrête le feu dans plus de la moitié des cas est 10 :
-76,7 % des simulations s'arrêtent avant la rive opposée. Le profil de rivière
-est plafonné à 0,8 pour qu'il reste une probabilité non nulle de propagation;
-une colonne à humidité 1 rendrait le franchissement impossible quelle que soit
-la largeur de la zone.
 
 ## Question 7.6 — Temps de calcul
 

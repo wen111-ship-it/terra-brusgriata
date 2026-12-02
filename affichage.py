@@ -7,18 +7,13 @@ from matplotlib.widgets import Button
 COULEURS = ["sandybrown", "forestgreen", "orangered", "dimgray"]
 NOMS_ETATS = ["Vide", "Arbre", "Feu", "Cendre"]
 COULEURS_ETATS = ListedColormap(COULEURS)
+INTERVALLE_ANIMATION = 50
 
 
 def _ajouter_controles_animation(figure, animation):
     figure.subplots_adjust(bottom=0.2)
     axe_pause = figure.add_axes([0.19, 0.04, 0.14, 0.08])
-    axe_normale = figure.add_axes([0.35, 0.04, 0.16, 0.08])
-    axe_vitesse_x2 = figure.add_axes([0.53, 0.04, 0.11, 0.08])
-    axe_vitesse_x4 = figure.add_axes([0.66, 0.04, 0.11, 0.08])
     bouton_pause = Button(axe_pause, "Pause")
-    bouton_normale = Button(axe_normale, "Normale")
-    bouton_vitesse_x2 = Button(axe_vitesse_x2, "x2")
-    bouton_vitesse_x4 = Button(axe_vitesse_x4, "x4")
     pause = {"active": False}
 
     def basculer_pause(_):
@@ -31,25 +26,8 @@ def _ajouter_controles_animation(figure, animation):
         pause["active"] = not pause["active"]
         figure.canvas.draw_idle()
 
-    def vitesse_normale(_):
-        animation.event_source.interval = 250
-
-    def vitesse_x2(_):
-        animation.event_source.interval = 125
-
-    def vitesse_x4(_):
-        animation.event_source.interval = 62
-
     bouton_pause.on_clicked(basculer_pause)
-    bouton_normale.on_clicked(vitesse_normale)
-    bouton_vitesse_x2.on_clicked(vitesse_x2)
-    bouton_vitesse_x4.on_clicked(vitesse_x4)
-    figure._animation_controls = (
-        bouton_pause,
-        bouton_normale,
-        bouton_vitesse_x2,
-        bouton_vitesse_x4,
-    )
+    figure._animation_controls = (bouton_pause,)
 
 
 def afficher(grille, titre=""):
@@ -90,7 +68,7 @@ def animer(historique):
         figure,
         mettre_a_jour,
         frames=len(historique),
-        interval=250,
+        interval=INTERVALLE_ANIMATION,
         blit=True,
         repeat=False,
     )
@@ -145,7 +123,7 @@ def animer_comparaison(historiques, titres):
         figure,
         mettre_a_jour,
         frames=max(len(historique) for historique in historiques),
-        interval=250,
+        interval=INTERVALLE_ANIMATION,
         blit=True,
         repeat=False,
     )
@@ -155,7 +133,13 @@ def animer_comparaison(historiques, titres):
     return animation
 
 
-def afficher_modes(grilles_normales, titres_normaux, generer_historiques_feu, titres_feu):
+def afficher_modes(
+    grilles_normales,
+    titres_normaux,
+    generer_historiques_feu,
+    titres_feu,
+    afficher_courbe=None,
+):
     """Affiche les cartes normales et permet de basculer vers les feux animés."""
     if not grilles_normales:
         raise ValueError("Il faut au moins une grille normale.")
@@ -184,15 +168,16 @@ def afficher_modes(grilles_normales, titres_normaux, generer_historiques_feu, ti
     figure.subplots_adjust(bottom=0.2)
     bouton_mode = Button(figure.add_axes([0.06, 0.04, 0.17, 0.08]), "Mode feu")
     bouton_pause = Button(figure.add_axes([0.26, 0.04, 0.14, 0.08]), "Pause")
-    bouton_normale = Button(figure.add_axes([0.42, 0.04, 0.15, 0.08]), "Normale")
-    bouton_x2 = Button(figure.add_axes([0.59, 0.04, 0.10, 0.08]), "x2")
-    bouton_x4 = Button(figure.add_axes([0.71, 0.04, 0.10, 0.08]), "x4")
+    bouton_courbe = None
+    if afficher_courbe is not None:
+        bouton_courbe = Button(
+            figure.add_axes([0.43, 0.04, 0.22, 0.08]), "Courbe 7.3 / 7.4"
+        )
     etat = {
         "mode": "normal",
         "historiques": None,
         "animation": None,
         "pause": False,
-        "intervalle": 250,
     }
 
     def mettre_grille(axe, image, grille):
@@ -201,11 +186,6 @@ def afficher_modes(grilles_normales, titres_normaux, generer_historiques_feu, ti
         image.set_extent((-0.5, largeur - 0.5, hauteur - 0.5, -0.5))
         axe.set_xlim(-0.5, largeur - 0.5)
         axe.set_ylim(hauteur - 0.5, -0.5)
-
-    def changer_vitesse(intervalle):
-        etat["intervalle"] = intervalle
-        if etat["animation"] is not None:
-            etat["animation"].event_source.interval = intervalle
 
     def mettre_a_jour(indice):
         for axe, image, texte, historique, titre in zip(
@@ -235,14 +215,13 @@ def afficher_modes(grilles_normales, titres_normaux, generer_historiques_feu, ti
             etat["mode"] = "feu"
             bouton_mode.label.set_text("Mode normal")
             for axe, image, historique in zip(axes, images, historiques):
-                image.set_animated(True)
                 mettre_grille(axe, image, historique[0])
             etat["animation"] = FuncAnimation(
                 figure,
                 mettre_a_jour,
                 frames=max(len(historique) for historique in historiques),
-                interval=etat["intervalle"],
-                blit=True,
+                interval=INTERVALLE_ANIMATION,
+                blit=False,
                 repeat=False,
             )
         else:
@@ -277,16 +256,11 @@ def afficher_modes(grilles_normales, titres_normaux, generer_historiques_feu, ti
 
     bouton_mode.on_clicked(basculer_mode)
     bouton_pause.on_clicked(basculer_pause)
-    bouton_normale.on_clicked(lambda _: changer_vitesse(250))
-    bouton_x2.on_clicked(lambda _: changer_vitesse(125))
-    bouton_x4.on_clicked(lambda _: changer_vitesse(62))
-    figure._mode_controls = (
-        bouton_mode,
-        bouton_pause,
-        bouton_normale,
-        bouton_x2,
-        bouton_x4,
-    )
+    controles = [bouton_mode, bouton_pause]
+    if bouton_courbe is not None:
+        bouton_courbe.on_clicked(lambda _: afficher_courbe())
+        controles.append(bouton_courbe)
+    figure._mode_controls = tuple(controles)
     figure._mode_state = etat
     plt.show()
     return figure, axes

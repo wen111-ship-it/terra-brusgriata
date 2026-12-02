@@ -84,9 +84,22 @@ def tracer_transition_densite(
     if np.any((densites < 0) | (densites > 1)):
         raise ValueError("Chaque densité doit être comprise entre 0 et 1.")
 
+    figure, axe = plt.subplots()
+    progression = axe.text(
+        0.5,
+        0.5,
+        "Calcul de la courbe : 0 / {}".format(len(densites)),
+        ha="center",
+        va="center",
+        transform=axe.transAxes,
+    )
+    axe.set_axis_off()
+    figure.canvas.draw_idle()
+    plt.show(block=False)
+
     moyennes = []
     ecarts_types = []
-    for densite in densites:
+    for indice, densite in enumerate(densites, start=1):
         moyenne, ecart_type = experience(
             float(densite),
             n_repetitions,
@@ -96,15 +109,22 @@ def tracer_transition_densite(
         )
         moyennes.append(moyenne)
         ecarts_types.append(ecart_type)
+        progression.set_text(
+            "Calcul de la courbe : {} / {}".format(indice, len(densites))
+        )
+        figure.canvas.draw_idle()
+        figure.canvas.flush_events()
 
-    figure, axe = plt.subplots()
+    axe.clear()
     axe.errorbar(densites, moyennes, yerr=ecarts_types, fmt="o-")
     axe.set_xlabel("Densité initiale")
     axe.set_ylabel("Proportion moyenne brûlée")
     axe.set_title("Propagation du feu selon la densité")
+    axe.set_xlim(0, 1)
+    axe.set_ylim(0, 1)
     axe.grid(True)
     figure.tight_layout()
-    plt.show()
+    figure.canvas.draw_idle()
     return densites, np.asarray(moyennes), np.asarray(ecarts_types), figure, axe
 
 

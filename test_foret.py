@@ -3,7 +3,16 @@ import numpy as np
 from foret import (
     ARBRE,
     CENDRE,
+    EAU,
+    FORET,
     FEU,
+    HABITATION,
+    INFLAMMABILITE,
+    MAQUIS,
+    NOMS_TYPES,
+    PRAIRIE,
+    ROCHE,
+    ROUTE,
     VIDE,
     allumer_bord_gauche,
     compter,
@@ -11,6 +20,36 @@ from foret import (
     simuler,
     voisins,
 )
+
+
+def test_types_de_terrain_et_dictionnaires_correspondent_au_sujet_2():
+    assert (
+        EAU,
+        ROCHE,
+        ROUTE,
+        PRAIRIE,
+        MAQUIS,
+        FORET,
+        HABITATION,
+    ) == tuple(range(7))
+    assert NOMS_TYPES == {
+        EAU: "Eau",
+        ROCHE: "Roche",
+        ROUTE: "Route",
+        PRAIRIE: "Prairie",
+        MAQUIS: "Maquis",
+        FORET: "Forêt",
+        HABITATION: "Habitation",
+    }
+    assert INFLAMMABILITE == {
+        EAU: 0.0,
+        ROCHE: 0.0,
+        ROUTE: 0.0,
+        PRAIRIE: 0.7,
+        MAQUIS: 1.3,
+        FORET: 1.0,
+        HABITATION: 0.4,
+    }
 
 
 def test_coin_a_exactement_deux_voisines():
@@ -148,6 +187,72 @@ def test_animer_formes_feu_vent_compare_trois_foyers_centraux(monkeypatch):
     assert all(scenario[0][2, 2] == FEU for scenario in scenarios)
 
 
+def test_lancer_interface_connecte_le_calcul_de_la_courbe(monkeypatch):
+    import main
+
+    appels = []
+    interface = object()
+
+    def tracer_courbe():
+        appels.append(True)
+
+    def afficher_modes(
+        grilles_normales,
+        titres_normaux,
+        generer_historiques_feu,
+        titres_feu,
+        afficher_courbe=None,
+    ):
+        assert afficher_courbe is tracer_courbe
+        afficher_courbe()
+        return interface
+
+    monkeypatch.setattr(main, "tracer_transition_densite", tracer_courbe)
+    monkeypatch.setattr(main, "afficher_modes", afficher_modes)
+
+    assert main.lancer_interface() is interface
+    assert appels == [True]
+
+
+def test_tracer_transition_densite_affiche_la_progression(monkeypatch):
+    import experiences
+
+    progressions = []
+    affichages = []
+
+    def experience_factice(
+        densite, n_repetitions, graine, hauteur, largeur
+    ):
+        progressions.append((densite, hauteur, largeur))
+        return densite, 0.1
+
+    monkeypatch.setattr(experiences, "experience", experience_factice)
+    monkeypatch.setattr(
+        experiences.plt,
+        "show",
+        lambda *args, **kwargs: affichages.append(kwargs),
+    )
+
+    densites, moyennes, ecarts, figure, axe = (
+        experiences.tracer_transition_densite(
+            densites=[0, 0.5, 1], n_repetitions=30, taille=8
+        )
+    )
+
+    assert np.array_equal(densites, [0, 0.5, 1])
+    assert np.array_equal(moyennes, [0, 0.5, 1])
+    assert np.array_equal(ecarts, [0.1, 0.1, 0.1])
+    assert progressions == [(0, 8, 8), (0.5, 8, 8), (1, 8, 8)]
+    assert affichages == [{"block": False}]
+    assert axe.get_title() == "Propagation du feu selon la densité"
+    assert axe.get_xlabel() == "Densité initiale"
+    assert axe.get_ylabel() == "Proportion moyenne brûlée"
+    assert len(axe.lines) == 1
+    assert np.allclose(axe.get_xlim(), (0, 1))
+    assert np.allclose(axe.get_ylim(), (0, 1))
+    experiences.plt.close(figure)
+
+
 def test_animer_comparaison_ne_recommence_pas_et_garde_les_tours_synchronises(
     monkeypatch,
 ):
@@ -180,13 +285,13 @@ def test_animer_comparaison_ne_recommence_pas_et_garde_les_tours_synchronises(
 
     assert configuration == {
         "frames": 3,
-        "interval": 250,
+        "interval": affichage.INTERVALLE_ANIMATION,
         "blit": True,
         "repeat": False,
     }
 
 
-def test_controles_animation_proposent_trois_vitesses_et_pause(monkeypatch):
+def test_controles_animation_proposent_pause_sans_changement_de_vitesse(monkeypatch):
     import affichage
 
     class FauxBouton:
@@ -205,7 +310,6 @@ def test_controles_animation_proposent_trois_vitesses_et_pause(monkeypatch):
             self.rappel(None)
 
     class FauxTimer:
-        interval = 250
         arretes = 0
         demarrages = 0
 
@@ -230,10 +334,8 @@ def test_controles_animation_proposent_trois_vitesses_et_pause(monkeypatch):
     animation = FausseAnimation()
     affichage._ajouter_controles_animation(figure, animation)
 
-    bouton_pause, bouton_normale, bouton_vitesse_x2, bouton_vitesse_x4 = boutons
-    assert bouton_normale.etiquette == "Normale"
-    assert bouton_vitesse_x2.etiquette == "x2"
-    assert bouton_vitesse_x4.etiquette == "x4"
+    assert len(boutons) == 1
+    bouton_pause = boutons[0]
     bouton_pause.cliquer()
     assert animation.event_source.arretes == 1
     assert bouton_pause.etiquette == "Reprendre"
@@ -242,12 +344,6 @@ def test_controles_animation_proposent_trois_vitesses_et_pause(monkeypatch):
     assert animation.event_source.demarrages == 1
     assert bouton_pause.etiquette == "Pause"
 
-    bouton_normale.cliquer()
-    assert animation.event_source.interval == 250
-    bouton_vitesse_x2.cliquer()
-    assert animation.event_source.interval == 125
-    bouton_vitesse_x4.cliquer()
-    assert animation.event_source.interval == 62
     affichage.plt.close(figure)
 
 
@@ -270,8 +366,8 @@ def test_afficher_modes_bascule_entre_densites_et_animation_feu(monkeypatch):
             self.rappel(None)
 
     class FauxTimer:
-        interval = 250
-        arretes = 0
+        def __init__(self):
+            self.arretes = 0
 
         def stop(self):
             self.arretes += 1
@@ -282,17 +378,25 @@ def test_afficher_modes_bascule_entre_densites_et_animation_feu(monkeypatch):
     class FausseAnimation:
         def __init__(self, figure, fonction, frames, interval, blit, repeat):
             self.event_source = FauxTimer()
+            self.interval = interval
+            self.blit = blit
             fonction(0)
 
     boutons = []
+    animations = []
 
     def creer_bouton(axe, etiquette):
         bouton = FauxBouton(axe, etiquette)
         boutons.append(bouton)
         return bouton
 
+    def creer_animation(figure, fonction, frames, interval, blit, repeat):
+        animation = FausseAnimation(figure, fonction, frames, interval, blit, repeat)
+        animations.append(animation)
+        return animation
+
     monkeypatch.setattr(affichage, "Button", creer_bouton)
-    monkeypatch.setattr(affichage, "FuncAnimation", FausseAnimation)
+    monkeypatch.setattr(affichage, "FuncAnimation", creer_animation)
     monkeypatch.setattr(affichage.plt, "show", lambda: None)
     historiques_appeles = []
 
@@ -303,21 +407,42 @@ def test_afficher_modes_bascule_entre_densites_et_animation_feu(monkeypatch):
         return [[grille_feu, grille_cendre] for _ in range(3)]
 
     grilles_normales = [np.zeros((2, 2)) for _ in range(3)]
+    courbes_appelees = []
     figure, axes = affichage.afficher_modes(
         grilles_normales,
         ["Densité : 0.3", "Densité : 0.6", "Densité : 0.9"],
         generer_historiques,
         ["Vent : 0", "Vent : 0.5", "Vent : 1"],
+        afficher_courbe=lambda: courbes_appelees.append(True),
     )
 
-    bouton_mode, _, _, _, _ = boutons
+    bouton_mode, bouton_pause, bouton_courbe = boutons
     assert bouton_mode.etiquette == "Mode feu"
+    bouton_courbe.cliquer()
+    assert courbes_appelees == [True]
     bouton_mode.cliquer()
     assert bouton_mode.etiquette == "Mode normal"
     assert len(historiques_appeles) == 1
-    assert all(axes[indice].images[0].get_array()[0, 0] == FEU for indice in range(3))
+    assert animations[0].interval == affichage.INTERVALLE_ANIMATION
+    assert animations[0].blit is False
+    assert all(
+        not axes[indice].images[0].get_animated() for indice in range(3)
+    )
+    assert all(
+        axes[indice].images[0].get_array()[0, 0] == FEU for indice in range(3)
+    )
 
     bouton_mode.cliquer()
     assert bouton_mode.etiquette == "Mode feu"
+    assert animations[0].event_source.arretes == 1
+    assert all(
+        not axes[indice].images[0].get_animated() for indice in range(3)
+    )
+    assert all(
+        np.all(axes[indice].images[0].get_array() == 0) for indice in range(3)
+    )
+    bouton_mode.cliquer()
+    assert len(historiques_appeles) == 2
+    bouton_mode.cliquer()
     assert all(np.all(axes[indice].images[0].get_array() == 0) for indice in range(3))
     affichage.plt.close(figure)
