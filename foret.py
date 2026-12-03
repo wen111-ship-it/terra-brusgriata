@@ -142,6 +142,9 @@ def creer_etat(grille):
         "vent": (0.0, 0.0),
         "force_vent": 0.0,
         "tour": 0,
+        "vegetation": np.full(grille.shape, FORET, dtype=int),
+        "altitude": np.zeros(grille.shape, dtype=float),
+        "taille_case": 1.0,
     }
 
 

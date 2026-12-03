@@ -52,6 +52,15 @@ def test_types_de_terrain_et_dictionnaires_correspondent_au_sujet_2():
     }
 
 
+def test_creer_etat_contient_les_nouvelles_valeurs_neutres_du_sujet_2():
+    etat = creer_etat(np.zeros((3, 4), dtype=int))
+
+    assert np.all(etat["vegetation"] == FORET)
+    assert etat["vegetation"].shape == (3, 4)
+    assert np.array_equal(etat["altitude"], np.zeros((3, 4)))
+    assert etat["taille_case"] == 1.0
+
+
 def test_coin_a_exactement_deux_voisines():
     assert len(voisins(0, 0, 3, 3)) == 2
 
