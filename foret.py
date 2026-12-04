@@ -202,6 +202,7 @@ def etape(etat, rng, p_base=0.6):
                     p_base
                     * (1 - humidite[voisine])
                     * facteur_vent(direction, vent, force_vent)
+                    * INFLAMMABILITE[int(etat["vegetation"][voisine])]
                 )
                 probabilite = np.clip(probabilite, 0, 1)
                 if rng.random() < probabilite:

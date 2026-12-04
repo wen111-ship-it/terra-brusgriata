@@ -17,6 +17,7 @@ from foret import (
     allumer_bord_gauche,
     compter,
     creer_etat,
+    etape,
     simuler,
     voisins,
 )
@@ -114,6 +115,19 @@ def test_vent_maximal_bloque_la_propagation_contre_le_vent():
     simuler(etat, np.random.default_rng(0), p_base=1)
 
     assert etat["grille"][1, 0] == ARBRE
+
+
+def test_inflammabilite_du_type_de_vegetation_modifie_la_propagation():
+    class TirageFixe:
+        def random(self):
+            return 0.7
+
+    etat = creer_etat(np.array([[ARBRE, FEU, ARBRE]]))
+    etat["vegetation"] = np.array([[PRAIRIE, FORET, MAQUIS]])
+
+    etape(etat, TirageFixe(), p_base=0.6)
+
+    assert np.array_equal(etat["grille"], [[ARBRE, CENDRE, FEU]])
 
 
 def test_meme_graine_produit_le_meme_historique():
