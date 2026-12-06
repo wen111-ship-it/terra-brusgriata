@@ -3,11 +3,27 @@ import matplotlib.pyplot as plt
 from matplotlib.colors import ListedColormap
 from matplotlib.patches import Patch
 from matplotlib.widgets import Button
+import numpy as np
+
+from foret import CENDRE, FEU, NOMS_TYPES
 
 COULEURS = ["sandybrown", "forestgreen", "orangered", "dimgray"]
 NOMS_ETATS = ["Vide", "Arbre", "Feu", "Cendre"]
 COULEURS_ETATS = ListedColormap(COULEURS)
 INTERVALLE_ANIMATION = 50
+COULEURS_TYPES = np.array(
+    [
+        [0.23, 0.48, 0.84],
+        [0.62, 0.62, 0.62],
+        [0.33, 0.33, 0.33],
+        [0.79, 0.84, 0.49],
+        [0.48, 0.60, 0.23],
+        [0.12, 0.42, 0.18],
+        [0.85, 0.33, 0.31],
+    ]
+)
+COULEUR_FEU = np.array([1.0, 0.48, 0.0])
+COULEUR_CENDRE = np.array([0.15, 0.15, 0.15])
 
 
 def _ajouter_controles_animation(figure, animation):
@@ -282,3 +298,78 @@ def afficher_humidite(grille, humidite):
     figure.tight_layout()
     plt.show()
     return figure, axes
+
+
+def image_terrain(grille, vegetation):
+    """Renvoie l'image RVB du terrain et de son état actuel."""
+    grille = np.asarray(grille)
+    vegetation = np.asarray(vegetation)
+    if grille.shape != vegetation.shape:
+        raise ValueError("La grille et la végétation doivent avoir la même forme.")
+
+    image = COULEURS_TYPES[vegetation].copy()
+    image[grille == FEU] = COULEUR_FEU
+    image[grille == CENDRE] = COULEUR_CENDRE
+    return image
+
+
+def legende_terrain(ax):
+    """Ajoute à droite de la carte la légende du terrain et des états."""
+    etiquettes = [
+        Patch(facecolor=COULEURS_TYPES[type_], label=NOMS_TYPES[type_])
+        for type_ in range(len(COULEURS_TYPES))
+    ]
+    etiquettes.extend(
+        [
+            Patch(facecolor=COULEUR_FEU, label="Feu"),
+            Patch(facecolor=COULEUR_CENDRE, label="Cendre"),
+        ]
+    )
+    return ax.legend(
+        handles=etiquettes,
+        bbox_to_anchor=(1.05, 1),
+        loc="upper left",
+    )
+
+
+def dessiner_terrain(ax, grille, vegetation, titre=""):
+    """Affiche le terrain sur un axe et renvoie l'image créée."""
+    image = ax.imshow(image_terrain(grille, vegetation))
+    ax.set_title(titre)
+    ax.axis("off")
+    return image
+
+
+def animer_terrain(historique, vegetation, intervalle=50):
+    """Anime l'évolution d'un feu sur une carte de végétation fixe."""
+    if not historique:
+        raise ValueError("L'historique doit contenir au moins une grille.")
+
+    vegetation = np.asarray(vegetation)
+    if any(np.shape(grille) != vegetation.shape for grille in historique):
+        raise ValueError("Toutes les grilles doivent avoir la forme de la végétation.")
+
+    figure, axe = plt.subplots()
+    image = axe.imshow(
+        image_terrain(historique[0], vegetation),
+        animated=True,
+    )
+    axe.axis("off")
+    titre = axe.set_title("Tour 0")
+
+    def mettre_a_jour(indice):
+        image.set_data(image_terrain(historique[indice], vegetation))
+        titre.set_text("Tour {}".format(indice))
+        return image, titre
+
+    animation = FuncAnimation(
+        figure,
+        mettre_a_jour,
+        frames=len(historique),
+        interval=intervalle,
+        blit=True,
+        repeat=False,
+    )
+    _ajouter_controles_animation(figure, animation)
+    plt.show()
+    return animation
