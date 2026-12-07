@@ -1,8 +1,10 @@
 import numpy as np
+import pytest
 
 from foret import (
     ARBRE,
     CENDRE,
+    COEF_PENTE,
     EAU,
     FORET,
     FEU,
@@ -18,6 +20,7 @@ from foret import (
     compter,
     creer_etat,
     etape,
+    facteur_pente,
     simuler,
     voisins,
 )
@@ -60,6 +63,32 @@ def test_creer_etat_contient_les_nouvelles_valeurs_neutres_du_sujet_2():
     assert etat["vegetation"].shape == (3, 4)
     assert np.array_equal(etat["altitude"], np.zeros((3, 4)))
     assert etat["taille_case"] == 1.0
+
+
+def test_facteur_pente_correspond_aux_angles_demandes():
+    for angle in (0, 10, -10, 30):
+        dz = np.tan(np.deg2rad(angle))
+        assert np.isclose(
+            facteur_pente(dz, 1.0),
+            np.exp(COEF_PENTE * angle),
+        )
+
+
+def test_facteurs_de_pentes_opposes_sont_reciproques():
+    for dz, taille_case in ((0.0, 1.0), (0.25, 2.0), (-3.5, 0.75)):
+        assert np.isclose(
+            facteur_pente(dz, taille_case)
+            * facteur_pente(-dz, taille_case),
+            1.0,
+        )
+
+
+def test_facteur_pente_refuse_une_taille_de_case_non_positive():
+    for taille_case in (0, -1):
+        with pytest.raises(
+            ValueError, match="taille_case doit être strictement positive"
+        ):
+            facteur_pente(1.0, taille_case)
 
 
 def test_coin_a_exactement_deux_voisines():

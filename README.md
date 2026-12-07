@@ -1,6 +1,18 @@
 # terra-brusgriata
 logicielle simulation incendie 
 
+## Question 2.1 — Facteur de pente
+
+`facteur_pente(dz, taille_case)` calcule `exp(COEF_PENTE × θ)`, avec
+`θ = degrés(arctan(dz / taille_case))` et `COEF_PENTE = 0,078` par degré.
+Pour les angles demandés, les facteurs valent environ 1,000 (0°), 2,181
+(+10°), 0,458 (−10°) et 10,381 (+30°).
+
+Pour une pente opposée, l'angle change de signe. Ainsi
+`exp(COEF_PENTE × θ) × exp(−COEF_PENTE × θ) = 1` : le facteur qui favorise la
+montée compense exactement celui qui réduit la propagation dans la descente
+opposée.
+
 ## Question 2.3 — Densité et massifs connectés
 
 Sur les trois forêts de 100 × 100 générées avec la graine 0, la plus grande

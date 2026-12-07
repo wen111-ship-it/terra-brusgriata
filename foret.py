@@ -33,6 +33,7 @@ INFLAMMABILITE = {
 }
 
 HUMIDITE_RIVIERE_MAX = 0.8
+COEF_PENTE = 0.078
 
 def creer_foret(hauteur, largeur, densite, rng):
     """Renvoie une grille où chaque case est ARBRE avec une probabilité densite, VIDE sinon."""
@@ -115,6 +116,14 @@ def probabilite_inflammation(p_base, nombre_voisines_en_feu):
     réalise directement ces essais indépendants.
     """
     return 1 - (1 - p_base) ** nombre_voisines_en_feu
+
+
+def facteur_pente(dz, taille_case):
+    """Renvoie le facteur d'inflammation dû à la pente entre deux cases."""
+    if taille_case <= 0:
+        raise ValueError("taille_case doit être strictement positive.")
+    angle_degres = np.degrees(np.arctan(dz / taille_case))
+    return float(np.exp(COEF_PENTE * angle_degres))
 
 
 def facteur_vent(direction, vent, force_vent):
