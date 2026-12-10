@@ -13,6 +13,22 @@ Pour une pente opposée, l'angle change de signe. Ainsi
 montée compense exactement celui qui réduit la propagation dans la descente
 opposée.
 
+## Questions 2.2 à 2.5 — Relief
+
+La probabilité de propagation multiplie maintenant la valeur de base, l'humidité,
+le vent, l'inflammabilité et `facteur_pente(dz, taille_case)`. Pour la descente,
+`dz` est négatif; pour la montée, il est positif.
+
+`terrain.py` fournit les reliefs `colline`, `relief_collines`, `plan_incline`,
+`lisser` et `relief_aleatoire`. Les trois premiers utilisent NumPy et le
+broadcasting. Les reliefs aléatoires sont lissés puis normalisés entre 0 et
+l'amplitude demandée.
+
+`afficher_relief` affiche l'altitude en mètres avec la palette `terrain`, des
+courbes de niveau et une barre de couleur. `dessiner_terrain` et
+`animer_terrain` acceptent aussi un `altitude=None`; sans altitude, ils gardent
+le comportement précédent.
+
 ## Question 2.3 — Densité et massifs connectés
 
 Sur les trois forêts de 100 × 100 générées avec la graine 0, la plus grande

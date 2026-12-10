@@ -191,11 +191,13 @@ def humidite_riviere(forme, colonne, largeur_zone):
 
 
 def etape(etat, rng, p_base=0.6):
-    """Fait avancer l'état d'un tour en tenant compte de l'humidité et du vent."""
+    """Fait avancer l'état d'un tour en tenant compte du terrain, de l'humidité et du vent."""
     grille = etat["grille"]
     humidite = etat["humidite"]
     vent = etat["vent"]
     force_vent = etat["force_vent"]
+    altitude = etat["altitude"]
+    taille_case = etat["taille_case"]
     nouvelle = grille.copy()
     hauteur, largeur = grille.shape
 
@@ -212,6 +214,10 @@ def etape(etat, rng, p_base=0.6):
                     * (1 - humidite[voisine])
                     * facteur_vent(direction, vent, force_vent)
                     * INFLAMMABILITE[int(etat["vegetation"][voisine])]
+                    * facteur_pente(
+                        float(altitude[voisine] - altitude[ligne, colonne]),
+                        taille_case,
+                    )
                 )
                 probabilite = np.clip(probabilite, 0, 1)
                 if rng.random() < probabilite:

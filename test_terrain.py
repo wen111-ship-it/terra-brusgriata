@@ -25,7 +25,15 @@ from foret import (
     ROUTE,
     VIDE,
 )
-from terrain import creer_etat_terrain, grille_depuis_vegetation
+from terrain import (
+    colline,
+    creer_etat_terrain,
+    grille_depuis_vegetation,
+    lisser,
+    plan_incline,
+    relief_aleatoire,
+    relief_collines,
+)
 
 
 def test_grille_depuis_vegetation_marque_les_types_combustibles():
@@ -128,6 +136,89 @@ def test_dessiner_terrain_renvoie_l_image_affichee():
         image.get_array(), image_terrain(grille, vegetation)
     )
     assert axe.get_title() == "Terrain"
+    plt.close(figure)
+
+
+def test_colline_est_symetrique_et_atteint_sa_hauteur_au_centre():
+    altitude = colline((5, 7), 2, 3, 300.0, 2.0)
+
+    assert altitude.shape == (5, 7)
+    assert altitude[2, 3] == 300.0
+    assert np.isclose(altitude[2, 1], altitude[2, 5])
+    assert np.isclose(altitude[0, 3], altitude[4, 3])
+
+
+def test_relief_collines_somme_des_collines():
+    somme = relief_collines(
+        (5, 5),
+        [(1, 1, 100.0, 2.0), (3, 3, 50.0, 1.0)],
+    )
+
+    attendue = (
+        colline((5, 5), 1, 1, 100.0, 2.0)
+        + colline((5, 5), 3, 3, 50.0, 1.0)
+    )
+    assert np.allclose(somme, attendue)
+
+
+def test_plan_incline_monte_vers_le_haut():
+    altitude = plan_incline((4, 3), 10.0, 100.0)
+
+    assert altitude.shape == (4, 3)
+    assert altitude[0, 0] > altitude[-1, 0]
+    assert np.allclose(altitude[:, 0], altitude[:, 2])
+    assert np.isclose(
+        altitude[0, 0] - altitude[1, 0],
+        100.0 * np.tan(np.deg2rad(10.0)),
+    )
+
+
+def test_lisser_moyenne_centre_et_quatre_voisines():
+    altitude = np.array([[0.0, 0.0, 0.0], [0.0, 5.0, 0.0], [0.0, 0.0, 0.0]])
+
+    lissee = lisser(altitude)
+
+    assert np.isclose(lissee[1, 1], 1.0)
+    assert np.isclose(lissee[0, 1], 1.0)
+    assert np.isclose(lissee[2, 1], 1.0)
+    assert np.isclose(lissee[1, 0], 1.0)
+    assert np.isclose(lissee[1, 2], 1.0)
+    assert np.isclose(lissee[0, 0], 0.0)
+
+
+def test_relief_aleatoire_est_normalise_et_reproductible():
+    premier = relief_aleatoire(
+        (4, 5), 300.0, 10, np.random.default_rng(42)
+    )
+    second = relief_aleatoire(
+        (4, 5), 300.0, 10, np.random.default_rng(42)
+    )
+
+    assert premier.shape == (4, 5)
+    assert np.array_equal(premier, second)
+    assert np.isclose(np.min(premier), 0.0)
+    assert np.isclose(np.max(premier), 300.0)
+
+
+def test_afficher_relief_retourne_une_figure_et_un_axe(monkeypatch):
+    import affichage
+
+    affichages = []
+    monkeypatch.setattr(
+        affichage.plt,
+        "show",
+        lambda *args, **kwargs: affichages.append(True),
+    )
+
+    figure, axe = affichage.afficher_relief(
+        np.array([[0.0, 10.0], [20.0, 30.0]]),
+        titre="Relief test",
+    )
+
+    assert axe.get_title() == "Relief test"
+    assert len(axe.images) == 1
+    assert len(axe.collections) == 1
+    assert affichages == [True]
     plt.close(figure)
 
 

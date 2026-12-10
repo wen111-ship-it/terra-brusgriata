@@ -300,6 +300,20 @@ def afficher_humidite(grille, humidite):
     return figure, axes
 
 
+def afficher_relief(altitude, titre="Relief"):
+    """Affiche une altitude en mètres avec une palette, des courbes et une barre de couleur."""
+    altitude = np.asarray(altitude, dtype=float)
+    figure, axe = plt.subplots()
+    image = axe.imshow(altitude, cmap="terrain")
+    axe.contour(altitude, colors="black", linewidths=0.5)
+    axe.set_title(titre)
+    axe.axis("off")
+    figure.colorbar(image, ax=axe, label="Altitude (m)")
+    figure.tight_layout()
+    plt.show()
+    return figure, axe
+
+
 def image_terrain(grille, vegetation):
     """Renvoie l'image RVB du terrain et de son état actuel."""
     grille = np.asarray(grille)
@@ -332,15 +346,20 @@ def legende_terrain(ax):
     )
 
 
-def dessiner_terrain(ax, grille, vegetation, titre=""):
-    """Affiche le terrain sur un axe et renvoie l'image créée."""
+def dessiner_terrain(ax, grille, vegetation, titre="", altitude=None):
+    """Affiche le terrain sur un axe et ajoute éventuellement les courbes de niveau."""
     image = ax.imshow(image_terrain(grille, vegetation))
+    if altitude is not None:
+        altitude = np.asarray(altitude, dtype=float)
+        if altitude.shape != np.asarray(grille).shape:
+            raise ValueError("La grille et l'altitude doivent avoir la même forme.")
+        ax.contour(altitude, colors="black", linewidths=0.5)
     ax.set_title(titre)
     ax.axis("off")
     return image
 
 
-def animer_terrain(historique, vegetation, intervalle=50):
+def animer_terrain(historique, vegetation, intervalle=50, altitude=None):
     """Anime l'évolution d'un feu sur une carte de végétation fixe."""
     if not historique:
         raise ValueError("L'historique doit contenir au moins une grille.")
@@ -348,12 +367,18 @@ def animer_terrain(historique, vegetation, intervalle=50):
     vegetation = np.asarray(vegetation)
     if any(np.shape(grille) != vegetation.shape for grille in historique):
         raise ValueError("Toutes les grilles doivent avoir la forme de la végétation.")
+    if altitude is not None:
+        altitude = np.asarray(altitude, dtype=float)
+        if altitude.shape != vegetation.shape:
+            raise ValueError("La végétation et l'altitude doivent avoir la même forme.")
 
     figure, axe = plt.subplots()
     image = axe.imshow(
         image_terrain(historique[0], vegetation),
         animated=True,
     )
+    if altitude is not None:
+        axe.contour(altitude, colors="black", linewidths=0.5)
     axe.axis("off")
     titre = axe.set_title("Tour 0")
 

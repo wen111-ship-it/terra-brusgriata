@@ -159,6 +159,27 @@ def test_inflammabilite_du_type_de_vegetation_modifie_la_propagation():
     assert np.array_equal(etat["grille"], [[ARBRE, CENDRE, FEU]])
 
 
+def test_facteur_de_pente_modifie_la_propagation_monte_descente():
+    class TirageFixe:
+        def random(self):
+            return 0.5
+
+    grille = np.array(
+        [[ARBRE], [FEU], [ARBRE]],
+        dtype=int,
+    )
+    etat = creer_etat(grille)
+    etat["altitude"] = np.array([[100.0], [0.0], [-100.0]])
+    etat["taille_case"] = 100.0
+
+    etape(etat, TirageFixe(), p_base=1)
+
+    assert np.array_equal(
+        etat["grille"],
+        [[FEU], [CENDRE], [ARBRE]],
+    )
+
+
 def test_meme_graine_produit_le_meme_historique():
     grille = np.array([[FEU, ARBRE, ARBRE], [ARBRE, ARBRE, VIDE]])
     premier = simuler(
