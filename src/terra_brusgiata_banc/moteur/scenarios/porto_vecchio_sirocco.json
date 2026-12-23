@@ -1,0 +1,11 @@
+{
+  "titre": "Porto-Vecchio, sirocco léger et humide",
+  "carte": "porto_vecchio.txt",
+  "foyers": [[84, 81]],
+  "vent": {"angle": 135, "force": 0.4},
+  "humidite": 0.1,
+  "p_base": 0.65,
+  "budget": 80,
+  "max_tours": 1000,
+  "graine": 1
+}

@@ -1,0 +1,11 @@
+{
+  "titre": "Corte, vent d'est sur les vallées",
+  "carte": "corte.txt",
+  "foyers": [[36, 152]],
+  "vent": {"angle": 180, "force": 0.5},
+  "humidite": 0.1,
+  "p_base": 0.7,
+  "budget": 100,
+  "max_tours": 1000,
+  "graine": 1
+}

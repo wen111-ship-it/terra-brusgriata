@@ -1,0 +1,11 @@
+{
+  "titre": "Propriano, tramontane par temps sec",
+  "carte": "propriano.txt",
+  "foyers": [[42, 137]],
+  "vent": {"angle": -90, "force": 0.5},
+  "humidite": 0.0,
+  "p_base": 0.6,
+  "budget": 120,
+  "max_tours": 1000,
+  "graine": 1
+}

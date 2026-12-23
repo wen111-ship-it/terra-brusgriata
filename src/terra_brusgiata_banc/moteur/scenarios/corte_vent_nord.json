@@ -1,0 +1,11 @@
+{
+  "titre": "Corte, vent du nord, végétation sèche",
+  "carte": "corte.txt",
+  "foyers": [[24, 99]],
+  "vent": {"angle": -90, "force": 0.4},
+  "humidite": 0.0,
+  "p_base": 0.7,
+  "budget": 120,
+  "max_tours": 1000,
+  "graine": 1
+}

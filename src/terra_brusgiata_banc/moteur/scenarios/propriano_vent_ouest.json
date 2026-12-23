@@ -1,0 +1,11 @@
+{
+  "titre": "Propriano, vent d'ouest léger, sol humide",
+  "carte": "propriano.txt",
+  "foyers": [[90, 128]],
+  "vent": {"angle": 0, "force": 0.4},
+  "humidite": 0.15,
+  "p_base": 0.7,
+  "budget": 80,
+  "max_tours": 1000,
+  "graine": 1
+}

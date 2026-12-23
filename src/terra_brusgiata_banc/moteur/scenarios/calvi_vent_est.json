@@ -1,0 +1,11 @@
+{
+  "titre": "Calvi, vent d'est sur la Balagne",
+  "carte": "calvi.txt",
+  "foyers": [[95, 149]],
+  "vent": {"angle": 180, "force": 0.5},
+  "humidite": 0.0,
+  "p_base": 0.6,
+  "budget": 100,
+  "max_tours": 1000,
+  "graine": 1
+}

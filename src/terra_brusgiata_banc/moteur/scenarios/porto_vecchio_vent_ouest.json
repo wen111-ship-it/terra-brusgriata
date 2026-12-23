@@ -1,0 +1,11 @@
+{
+  "titre": "Porto-Vecchio, vent d'ouest soutenu",
+  "carte": "porto_vecchio.txt",
+  "foyers": [[70, 29]],
+  "vent": {"angle": 0, "force": 0.6},
+  "humidite": 0.0,
+  "p_base": 0.6,
+  "budget": 100,
+  "max_tours": 1000,
+  "graine": 1
+}

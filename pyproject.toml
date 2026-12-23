@@ -1,0 +1,19 @@
+[project]
+name = "terra-brusgiata-banc"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "STROZYK Kinan", email = "kinanstrozyk77@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=2.5.5",
+]
+
+[project.scripts]
+terra-brusgiata-banc = "terra_brusgiata_banc.evaluer_soumission:main"
+
+[build-system]
+requires = ["uv_build>=0.12.24,<0.13.0"]
+build-backend = "uv_build"
